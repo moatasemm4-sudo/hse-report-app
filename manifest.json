@@ -1,0 +1,53 @@
+{
+  "name": "نظام تقارير السلامة | HSE Report",
+  "short_name": "HSE Report",
+  "description": "برنامج تقارير السلامة والصحة المهنية والفحص السريع وسجل الملاحظات وأداء المقاولين — يعمل بدون إنترنت.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f1f5f7",
+  "theme_color": "#0f3b4d",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "الفحص السريع (35)",
+      "short_name": "الفحص السريع",
+      "url": "./index.html#checklist",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "التقرير اليومي",
+      "short_name": "التقرير اليومي",
+      "url": "./index.html#daily",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "سجل الملاحظات",
+      "short_name": "الملاحظات",
+      "url": "./index.html#observations",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

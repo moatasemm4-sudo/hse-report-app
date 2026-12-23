@@ -1,0 +1,3245 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0f3b4d" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="HSE Report" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+<link rel="apple-touch-icon" href="./icon-192.png" />
+<title>برنامج تقرير السلامة والصحة المهنية | HSE Report App</title>
+<meta name="description" content="تطبيق مكتبي سهل الاستخدام لإدارة تقارير السلامة والصحة المهنية اليومية وقائمة الفحص السريع وسجل الملاحظات وأداء المقاولين بدون إنترنت." />
+<style>
+  /* ================= DESIGN SYSTEM ================= */
+  :root {
+    --bg: #f1f5f7;
+    --surface: #ffffff;
+    --surface-2: #f7fafb;
+    --surface-3: #e8eff2;
+    --border: #d5e0e6;
+    --border-strong: #b6c8d2;
+    --text: #0f2530;
+    --text-muted: #526975;
+    --text-faint: #778e9b;
+
+    --brand-900: #0b2d3c;
+    --brand-800: #0f3b4d;
+    --brand-700: #146375;
+    --brand-600: #147a8a;
+    --brand-100: #e5f3f5;
+    --brand-50:  #f0f8f9;
+
+    --ok: #15803d;
+    --ok-bg: #eafaf1;
+    --ok-border: #bbf7d0;
+    --warn: #b45309;
+    --warn-bg: #fef7e6;
+    --warn-border: #fde68a;
+    --danger: #c0392b;
+    --danger-bg: #fdedec;
+    --danger-border: #f5b7b1;
+    --na: #475569;
+    --na-bg: #eef2f5;
+
+    --manual-bg: #fffbe6;
+    --manual-border: #f0d77b;
+
+    --shadow-sm: 0 1px 2px rgba(15, 59, 77, 0.06);
+    --shadow-md: 0 4px 16px rgba(15, 59, 77, 0.08);
+    --shadow-lg: 0 14px 34px rgba(11, 45, 60, 0.16);
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --sidebar-w: 248px;
+    --topbar-h: 64px;
+    --font: "Segoe UI", "Cairo", "Tajawal", Tahoma, Arial, system-ui, -apple-system, sans-serif;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0c171d;
+    --surface: #12222b;
+    --surface-2: #172b36;
+    --surface-3: #1e3744;
+    --border: #25404f;
+    --border-strong: #335568;
+    --text: #eaf2f6;
+    --text-muted: #9eb4c0;
+    --text-faint: #708a99;
+
+    --brand-900: #081217;
+    --brand-800: #0d2a37;
+    --brand-700: #1b8092;
+    --brand-600: #229ab0;
+    --brand-100: rgba(34, 154, 176, 0.18);
+    --brand-50: rgba(34, 154, 176, 0.10);
+
+    --ok: #4ade80;
+    --ok-bg: rgba(34, 197, 94, 0.14);
+    --ok-border: rgba(74, 222, 128, 0.35);
+    --warn: #fbbf24;
+    --warn-bg: rgba(245, 158, 11, 0.14);
+    --warn-border: rgba(251, 191, 36, 0.35);
+    --danger: #f87171;
+    --danger-bg: rgba(239, 68, 68, 0.15);
+    --danger-border: rgba(248, 113, 113, 0.35);
+    --na: #94a3b8;
+    --na-bg: rgba(148, 163, 184, 0.14);
+
+    --manual-bg: rgba(250, 204, 21, 0.08);
+    --manual-border: rgba(250, 204, 21, 0.32);
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+    --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.30);
+    --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.45);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .num { font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: embed; display: inline-block; }
+
+  /* ================= LAYOUT ================= */
+  .app-shell {
+    display: flex;
+    min-height: 100vh;
+  }
+
+  .sidebar {
+    width: var(--sidebar-w);
+    background: var(--brand-800);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; bottom: 0; right: 0;
+    z-index: 40;
+    box-shadow: -4px 0 20px rgba(0,0,0,0.08);
+    transition: transform 0.22s ease;
+  }
+
+  .brand-box {
+    padding: 20px 18px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-logo {
+    width: 42px; height: 42px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #1b9bb0 0%, #0f6b7d 100%);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+  }
+  .brand-title { font-weight: 800; font-size: 15px; line-height: 1.2; }
+  .brand-sub { font-size: 11.5px; color: rgba(255,255,255,0.72); margin-top: 2px; }
+
+  .nav-list {
+    padding: 12px 10px;
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .nav-btn {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: rgba(255,255,255,0.82);
+    padding: 11px 13px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: right;
+    transition: background 0.15s, color 0.15s;
+  }
+  .nav-btn:hover { background: rgba(255,255,255,0.10); color: #fff; }
+  .nav-btn.active {
+    background: rgba(255,255,255,0.16);
+    color: #fff;
+    box-shadow: inset 3px 0 0 #38bdf8;
+  }
+  .nav-btn svg { width: 18px; height: 18px; flex-shrink: 0; opacity: 0.9; }
+  .nav-badge {
+    margin-right: auto;
+    background: var(--danger);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 999px;
+    min-width: 20px;
+    text-align: center;
+  }
+  .nav-badge.teal { background: rgba(255,255,255,0.18); }
+
+  .sidebar-footer {
+    padding: 12px 14px 16px;
+    border-top: 1px solid rgba(255,255,255,0.12);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .save-pill {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.78);
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: rgba(0,0,0,0.16);
+  }
+  .save-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #4ade80;
+    flex-shrink: 0;
+  }
+  .quick-export-btn {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 9px;
+    background: rgba(255,255,255,0.08);
+    color: #fff;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: background 0.15s;
+  }
+  .quick-export-btn:hover { background: rgba(255,255,255,0.18); }
+
+  .main-wrap {
+    flex: 1;
+    margin-right: var(--sidebar-w);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .topbar {
+    height: var(--topbar-h);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    box-shadow: var(--shadow-sm);
+  }
+  .topbar-right { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .menu-toggle {
+    display: none;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 38px; height: 38px;
+    border-radius: 9px;
+    align-items: center; justify-content: center;
+    cursor: pointer;
+  }
+  .page-heading { margin: 0; font-size: 17px; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .page-sub { font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+  .content {
+    padding: 20px 22px 48px;
+    max-width: 1420px;
+    width: 100%;
+    margin: 0 auto;
+    min-width: 0;
+  }
+
+  .sidebar-backdrop {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 35;
+  }
+
+  /* ================= COMPONENTS ================= */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    padding: 18px;
+    min-width: 0;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .card-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title .dot {
+    width: 8px; height: 8px; border-radius: 3px; background: var(--brand-600);
+  }
+  .card-hint { font-size: 12px; color: var(--text-muted); }
+
+  .section-gap { display: flex; flex-direction: column; gap: 18px; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+
+  /* Buttons */
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.14s ease;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--surface-2); border-color: var(--border-strong); }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary {
+    background: var(--brand-600);
+    border-color: var(--brand-600);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--brand-700); border-color: var(--brand-700); }
+  .btn-dark {
+    background: var(--brand-800);
+    border-color: var(--brand-800);
+    color: #fff;
+  }
+  .btn-dark:hover { background: var(--brand-900); }
+  .btn-ok {
+    background: var(--ok-bg);
+    border-color: var(--ok-border);
+    color: var(--ok);
+  }
+  .btn-ok:hover { filter: brightness(0.97); }
+  .btn-danger {
+    background: var(--danger-bg);
+    border-color: var(--danger-border);
+    color: var(--danger);
+  }
+  .btn-danger:hover { filter: brightness(0.97); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+  .btn-icon { padding: 7px; width: 34px; height: 34px; }
+  .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+  /* Form controls */
+  label.field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    min-width: 0;
+  }
+  input[type="text"], input[type="number"], input[type="date"], select, textarea {
+    width: 100%;
+    padding: 8px 11px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color 0.14s, box-shadow 0.14s;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--brand-600);
+    box-shadow: 0 0 0 3px var(--brand-100);
+  }
+  .manual-input {
+    background: var(--manual-bg) !important;
+    border-color: var(--manual-border) !important;
+  }
+  .computed-box {
+    background: var(--surface-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 11px;
+    font-weight: 700;
+    color: var(--brand-700);
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+  }
+  [data-theme="dark"] .computed-box { color: #5eead4; }
+  textarea { resize: vertical; min-height: 64px; }
+
+  /* Stat Tiles */
+  .stat-tile {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 15px 16px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-label { font-size: 12.5px; font-weight: 600; color: var(--text-muted); }
+  .stat-val { font-size: 26px; font-weight: 800; color: var(--text); line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .stat-meta { font-size: 11.5px; color: var(--text-faint); display: flex; align-items: center; gap: 6px; }
+  .stat-tile.ok { border-color: var(--ok-border); }
+  .stat-tile.ok .stat-val { color: var(--ok); }
+  .stat-tile.warn { border-color: var(--warn-border); }
+  .stat-tile.warn .stat-val { color: var(--warn); }
+  .stat-tile.danger { border-color: var(--danger-border); }
+  .stat-tile.danger .stat-val { color: var(--danger); }
+  .stat-tile.teal .stat-val { color: var(--brand-600); }
+
+  /* Badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    border: 1px solid transparent;
+  }
+  .badge-ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-border); }
+  .badge-warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-border); }
+  .badge-danger { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); }
+  .badge-na { background: var(--na-bg); color: var(--na); border-color: var(--border); }
+  .badge-teal { background: var(--brand-100); color: var(--brand-700); border-color: var(--border); }
+  [data-theme="dark"] .badge-teal { color: #67e8f9; }
+
+  /* Filter Pills */
+  .pill-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .pill {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-muted);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+  .pill:hover { border-color: var(--brand-600); color: var(--text); }
+  .pill.active { background: var(--brand-600); border-color: var(--brand-600); color: #fff; }
+  .pill.danger.active { background: var(--danger); border-color: var(--danger); }
+
+  /* Tables */
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  thead th {
+    background: var(--surface-2);
+    color: var(--text-muted);
+    font-weight: 700;
+    padding: 10px 11px;
+    text-align: right;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+    font-size: 12px;
+  }
+  tbody td {
+    padding: 9px 11px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: var(--brand-50); }
+  tfoot td {
+    background: var(--surface-3);
+    font-weight: 800;
+    padding: 10px 11px;
+    border-top: 2px solid var(--border-strong);
+  }
+  .td-input {
+    width: 78px !important;
+    padding: 5px 7px !important;
+    text-align: center;
+    font-weight: 700;
+  }
+  .empty-state {
+    text-align: center;
+    padding: 36px 18px;
+    color: var(--text-muted);
+  }
+  .empty-state svg { width: 42px; height: 42px; opacity: 0.45; margin-bottom: 8px; }
+
+  /* Checklist Item Cards */
+  .chk-item {
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: var(--surface);
+    padding: 13px 15px;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .chk-item.status-ok { border-color: var(--ok-border); background: var(--ok-bg); }
+  .chk-item.status-note { border-color: var(--danger-border); background: var(--danger-bg); }
+  .chk-item.status-na { background: var(--surface-2); opacity: 0.88; }
+  .chk-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .chk-info { display: flex; align-items: flex-start; gap: 10px; flex: 1; min-width: 220px; }
+  .chk-num {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    background: var(--surface-3);
+    color: var(--text);
+    font-weight: 800;
+    font-size: 12px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .chk-cat { font-size: 11px; font-weight: 700; color: var(--brand-600); }
+  .chk-title { font-size: 13.5px; font-weight: 700; color: var(--text); }
+  .seg-group { display: flex; gap: 6px; flex-shrink: 0; }
+  .seg-btn {
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text-muted);
+    padding: 6px 13px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .seg-btn:hover { border-color: var(--brand-600); color: var(--text); }
+  .seg-btn.active-ok { background: #15803d; border-color: #15803d; color: #fff; }
+  .seg-btn.active-note { background: #c0392b; border-color: #c0392b; color: #fff; }
+  .seg-btn.active-na { background: #475569; border-color: #475569; color: #fff; }
+  .chk-detail {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--danger-border);
+    display: grid;
+    grid-template-columns: 130px 1fr 160px 150px;
+    gap: 10px;
+  }
+
+  /* Progress bar */
+  .progress-track {
+    width: 100%; height: 10px;
+    background: var(--surface-3);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--brand-600);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+
+  /* Charts */
+  .chart-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .bar-row {
+    display: grid;
+    grid-template-columns: 115px 1fr 56px;
+    align-items: center;
+    gap: 10px;
+    font-size: 12.5px;
+  }
+  .bar-label { font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar-track { height: 18px; background: var(--surface-3); border-radius: 6px; overflow: hidden; position: relative; }
+  .bar-fill { height: 100%; border-radius: 6px; transition: width 0.35s ease; }
+  .bar-val { font-weight: 800; text-align: left; font-variant-numeric: tabular-nums; color: var(--text); }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(11, 35, 48, 0.56);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 80;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    width: 100%;
+    max-width: 720px;
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+  }
+  .modal-head {
+    padding: 15px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .modal-head h3 { margin: 0; font-size: 16px; font-weight: 800; }
+  .modal-body { padding: 18px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+  .modal-foot {
+    padding: 13px 20px;
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: flex-end; gap: 8px;
+    background: var(--surface-2);
+  }
+
+  /* Toast */
+  .toast-wrap {
+    position: fixed;
+    bottom: 20px; left: 20px;
+    z-index: 120;
+    display: flex; flex-direction: column; gap: 8px;
+    pointer-events: none;
+  }
+  .toast {
+    background: var(--brand-900);
+    color: #fff;
+    padding: 11px 16px;
+    border-radius: 10px;
+    box-shadow: var(--shadow-lg);
+    font-size: 13px; font-weight: 600;
+    display: flex; align-items: center; gap: 8px;
+    border-right: 4px solid #38bdf8;
+    animation: slideIn 0.2s ease;
+  }
+  .toast.ok { border-right-color: #4ade80; }
+  .toast.danger { border-right-color: #f87171; }
+  @keyframes slideIn { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+  /* Collapsible */
+  .collapse-toggle {
+    width: 100%;
+    text-align: right;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 13px;
+    font-family: inherit; font-weight: 700; font-size: 13px;
+    color: var(--text);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .collapse-body { display: none; padding-top: 12px; }
+  .collapse-body.open { display: block; }
+
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    align-items: center; justify-content: space-between;
+  }
+  .toolbar-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  .step-card {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 12px 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .step-num {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--brand-600); color: #fff;
+    font-weight: 800; font-size: 13px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .print-only { display: none; }
+
+  /* ================= RESPONSIVE ================= */
+  @media (max-width: 1080px) {
+    .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .chk-detail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 860px) {
+    .sidebar { transform: translateX(100%); }
+    .sidebar.open { transform: translateX(0); }
+    .sidebar-backdrop.open { display: block; }
+    .main-wrap { margin-right: 0; }
+    .menu-toggle { display: inline-flex; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .content { padding: 14px 12px 44px; }
+    .topbar { padding: 0 12px; }
+  }
+  @media (max-width: 520px) {
+    .grid-4, .grid-5 { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat-val { font-size: 21px; }
+    .chk-detail { grid-template-columns: 1fr; }
+    .seg-group { width: 100%; }
+    .seg-btn { flex: 1; text-align: center; padding: 8px 6px; }
+    .bar-row { grid-template-columns: 88px 1fr 48px; }
+    .hide-xs { display: none; }
+  }
+
+  /* ================= PRINT / PDF REPORT ================= */
+  @media print {
+    body { background: #fff !important; color: #000 !important; font-size: 11px !important; }
+    .sidebar, .topbar, .no-print, .toast-wrap, .modal-backdrop { display: none !important; }
+    .main-wrap { margin: 0 !important; }
+    .content { padding: 0 !important; max-width: 100% !important; }
+    .card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; margin-bottom: 12px; padding: 12px; }
+    .tab-panel.active { display: block !important; }
+    .print-only { display: block !important; }
+    .table-wrap { overflow: visible !important; border: 1px solid #cbd5e1 !important; }
+    thead th { background: #e5eef2 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .badge, .bar-fill { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+
+  /* PWA safe area & mobile touch comfort */
+  .topbar { padding-top: env(safe-area-inset-top); height: calc(var(--topbar-h) + env(safe-area-inset-top)); }
+  .content { padding-bottom: calc(48px + env(safe-area-inset-bottom)); }
+  .sidebar { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+  button, select, input, .pill, .seg-btn { touch-action: manipulation; }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar(false)"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand-box">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="m9 12 2 2 4-4"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">نظام تقارير HSE</div>
+        <div class="brand-sub">تطبيق موبايل وكمبيوتر أوفلاين</div>
+      </div>
+    </div>
+
+    <nav class="nav-list" id="navList">
+      <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        لوحة المؤشرات
+      </button>
+      <button class="nav-btn" data-tab="checklist" onclick="switchTab('checklist')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        الفحص السريع (35)
+        <span class="nav-badge teal" id="navBadgeChk">0/35</span>
+      </button>
+      <button class="nav-btn" data-tab="daily" onclick="switchTab('daily')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+        التقرير اليومي
+        <span class="nav-badge teal" id="navBadgeDaily">0</span>
+      </button>
+      <button class="nav-btn" data-tab="observations" onclick="switchTab('observations')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        سجل الملاحظات
+        <span class="nav-badge" id="navBadgeObs" style="display:none;">0</span>
+      </button>
+      <button class="nav-btn" data-tab="contractors" onclick="switchTab('contractors')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        المقاولون والتقييم
+      </button>
+      <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        الإعدادات والتصدير
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="save-pill">
+        <span class="save-dot"></span>
+        <span id="saveStatusText">تم الحفظ تلقائياً على الجهاز</span>
+      </div>
+      <button class="quick-export-btn" id="pwaInstallBtn" onclick="installPwa()" style="display:none; background:rgba(74,222,128,0.22); border-color:rgba(74,222,128,0.55);">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+        تثبيت التطبيق على الموبايل
+      </button>
+      <button class="quick-export-btn" onclick="exportToExcel()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        تصدير Excel (.xlsx)
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="topbar-right">
+        <button class="menu-toggle" onclick="toggleSidebar(true)" aria-label="فتح القائمة">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div>
+          <h1 class="page-heading" id="topbarTitle">لوحة مؤشرات السلامة (Dashboard)</h1>
+          <div class="page-sub" id="topbarSub">ملخص الأداء التلقائي ومؤشرات الفترة</div>
+        </div>
+      </div>
+      <div class="topbar-actions no-print">
+        <button class="btn btn-sm" onclick="toggleTheme()" id="themeBtn" title="تبديل الوضع الليلي / النهاري">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span class="hide-xs" id="themeBtnLabel">داكن</span>
+        </button>
+        <button class="btn btn-sm" onclick="window.print()" title="طباعة أو حفظ PDF">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          <span class="hide-xs">طباعة / PDF</span>
+        </button>
+        <button class="btn btn-sm btn-primary" onclick="exportToExcel()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span class="hide-xs">تصدير إكسل</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- Print Header -->
+      <div class="print-only" style="margin-bottom:14px; border-bottom:2px solid #0f3b4d; padding-bottom:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <h2 style="margin:0; color:#0f3b4d;">تقرير السلامة والصحة المهنية (HSE Report)</h2>
+            <div id="printMeta" style="font-size:12px; color:#334155; margin-top:4px;"></div>
+          </div>
+          <div id="printDate" style="font-size:11px; color:#475569;"></div>
+        </div>
+      </div>
+
+      <!-- =============== TAB 1: DASHBOARD =============== -->
+      <section class="tab-panel active" id="tab-dashboard">
+        <div class="section-gap">
+          <!-- Project & Period -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title"><span class="dot"></span>بيانات المشروع وفترة التقرير</h2>
+              <div class="pill-row no-print">
+                <button class="pill" onclick="setPeriodPreset('all')">الكل</button>
+                <button class="pill" onclick="setPeriodPreset('today')">اليوم</button>
+                <button class="pill" onclick="setPeriodPreset('week')">آخر 7 أيام</button>
+                <button class="pill" onclick="setPeriodPreset('month')">هذا الشهر</button>
+              </div>
+            </div>
+            <div class="grid-3">
+              <label class="field">اسم المشروع | Project
+                <input type="text" class="manual-input" id="metaProject" oninput="updateMeta('project', this.value)" placeholder="مثال: مشروع أبراج العلمين" />
+              </label>
+              <label class="field">العميل / الاستشاري | Client / Consultant
+                <input type="text" class="manual-input" id="metaClient" oninput="updateMeta('client', this.value)" placeholder="اسم العميل أو الاستشاري" />
+              </label>
+              <label class="field">كود الوثيقة / المراجعة | Doc Ref. & Rev
+                <div style="display:grid; grid-template-columns: 2fr 1fr; gap:8px;">
+                  <input type="text" class="manual-input" id="metaDocRef" oninput="updateMeta('docRef', this.value)" placeholder="HSE-RPT-001" />
+                  <input type="text" class="manual-input" id="metaRev" oninput="updateMeta('revision', this.value)" placeholder="Rev 0" />
+                </div>
+              </label>
+            </div>
+            <div class="grid-4" style="margin-top:12px;">
+              <label class="field">الفترة من تاريخ | From
+                <input type="date" class="manual-input" id="metaFrom" onchange="updateMeta('fromDate', this.value)" />
+              </label>
+              <label class="field">الفترة إلى تاريخ | To
+                <input type="date" class="manual-input" id="metaTo" onchange="updateMeta('toDate', this.value)" />
+              </label>
+              <div class="field" style="justify-content:flex-end;">
+                <span style="font-size:11.5px; color:var(--text-faint);">ملاحظة</span>
+                <div style="font-size:12px; color:var(--text-muted); padding:8px 0;">ترك التواريخ فارغة يعرض كل السجلات بدون تقييد.</div>
+              </div>
+              <div class="field" style="justify-content:flex-end;">
+                <div class="no-print" style="display:flex; gap:6px;">
+                  <button class="btn btn-sm btn-primary" style="flex:1;" onclick="switchTab('checklist')">+ فحص سريع</button>
+                  <button class="btn btn-sm btn-dark" style="flex:1;" onclick="switchTab('daily'); openDailyModal();">+ يومي</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Top Highlight Stats -->
+          <div class="grid-4" id="dashTopCards"></div>
+
+          <!-- Charts Row -->
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title"><span class="dot"></span>نسبة التزام المقاولين (%)</h2>
+                <span class="card-hint">من تقييم الـ100 نقطة</span>
+              </div>
+              <div id="chartCompliance"></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title"><span class="dot"></span>ساعات العمل حسب المقاول</h2>
+                <span class="card-hint">محسوبة من التقرير اليومي</span>
+              </div>
+              <div id="chartManHours"></div>
+            </div>
+          </div>
+
+          <!-- Section A: Key KPIs -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title"><span class="dot"></span>أ. مؤشرات الأداء الرئيسية (Key KPIs)</h2>
+              <span class="card-hint">الخلايا الصفراء إدخال يدوي (مستهدفات وإصابات) — الباقي يُحسب تلقائياً</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>المؤشر | Indicator</th>
+                    <th style="width:72px;">الوحدة</th>
+                    <th style="width:110px;">المستهدف</th>
+                    <th style="width:115px;">الفعلي</th>
+                    <th style="width:120px;">الاتجاه</th>
+                    <th style="width:155px;">الحالة</th>
+                  </tr>
+                </thead>
+                <tbody id="kpiTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- B, C, D Grid -->
+          <div class="grid-3">
+            <!-- B: Manual inputs -->
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title"><span class="dot"></span>ب. مدخلات إضافية</h2>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:10px;">
+                <label class="field">تفتيشات مخططة (مستهدف التفتيشات)
+                  <input type="number" min="0" class="manual-input" id="manInspPlanned" oninput="updateManual('inspectionsPlanned', this.value)" placeholder="0" />
+                </label>
+                <label class="field">مخالفات جوهرية مرصودة | Major Violations
+                  <input type="number" min="0" class="manual-input" id="manMajorFound" oninput="updateManual('majorFound', this.value)" placeholder="0" />
+                </label>
+                <label class="field">مخالفات بسيطة مرصودة | Minor Violations
+                  <input type="number" min="0" class="manual-input" id="manMinorFound" oninput="updateManual('minorFound', this.value)" placeholder="0" />
+                </label>
+                <label class="field">مخالفات جوهرية مسجلة كملاحظات
+                  <input type="number" min="0" class="manual-input" id="manMajorLogged" oninput="updateManual('majorLogged', this.value)" placeholder="0" />
+                </label>
+                <div class="grid-2" style="gap:8px; margin-top:2px;">
+                  <div class="field">نسبة الجوهرية المسجلة
+                    <div class="computed-box" id="compMajorPct">—</div>
+                  </div>
+                  <div class="field">إجمالي مخالفات اليومي
+                    <div class="computed-box" id="compDailyViol">—</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- C: Observations summary -->
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title"><span class="dot"></span>ج. حالة الملاحظات</h2>
+                <button class="btn btn-sm no-print" onclick="switchTab('observations')">فتح السجل</button>
+              </div>
+              <div id="dashObsSummary" style="display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+
+            <!-- D: Latest Quick Checklist -->
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title"><span class="dot"></span>د. آخر قائمة فحص سريع</h2>
+                <button class="btn btn-sm no-print" onclick="switchTab('checklist')">فتح الفحص</button>
+              </div>
+              <div id="dashLatestChk"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============== TAB 2: QUICK CHECKLIST (35) =============== -->
+      <section class="tab-panel" id="tab-checklist">
+        <div class="section-gap">
+          <!-- Header & Live Summary -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title"><span class="dot"></span>قائمة الفحص السريع (35 بنداً في 7 فئات)</h2>
+                <div class="card-hint" style="margin-top:2px;">عند اختيار «ملاحظة» تفتح تفاصيلها، وعند الحفظ تُرحَّل تلقائياً لسجل الملاحظات بدون نسخ أو لصق!</div>
+              </div>
+              <div class="toolbar-group no-print">
+                <button class="btn btn-sm" onclick="markAllVisibleOk()">تعليم المعروض كـ «سليم»</button>
+                <button class="btn btn-sm btn-danger" onclick="resetActiveChecklist()">فحص جديد / تفريغ</button>
+                <button class="btn btn-sm btn-primary" onclick="saveAndSyncChecklist()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                  حفظ وترحيل الملاحظات تلقائياً
+                </button>
+              </div>
+            </div>
+
+            <div class="grid-4">
+              <label class="field">التاريخ | Date
+                <input type="date" class="manual-input" id="chkDate" onchange="updateChkMeta('date', this.value)" />
+              </label>
+              <label class="field">المقاول | Contractor
+                <select class="manual-input" id="chkContractor" onchange="updateChkMeta('contractor', this.value)"></select>
+              </label>
+              <label class="field">المنطقة / الموقع | Location
+                <input type="text" class="manual-input" id="chkLocation" oninput="updateChkMeta('location', this.value)" placeholder="مثال: قطاع B - السقالات" />
+              </label>
+              <label class="field">القائم بالفحص | Inspector
+                <input type="text" class="manual-input" id="chkInspector" oninput="updateChkMeta('inspector', this.value)" placeholder="اسم مهندس السلامة" />
+              </label>
+            </div>
+
+            <div class="grid-5" style="margin-top:14px;" id="chkSummaryGrid"></div>
+            <div style="margin-top:10px;">
+              <div class="progress-track"><div class="progress-fill" id="chkProgressFill" style="width:0%"></div></div>
+            </div>
+          </div>
+
+          <!-- Category Filter Pills -->
+          <div class="toolbar no-print">
+            <div class="pill-row" id="chkCategoryPills"></div>
+            <div class="pill-row">
+              <label style="font-size:12px; color:var(--text-muted); display:flex; align-items:center; gap:5px; cursor:pointer;">
+                <input type="checkbox" id="chkOnlyNotes" onchange="renderChecklistItems()" />
+                عرض «ملاحظة» فقط
+              </label>
+            </div>
+          </div>
+
+          <!-- 35 Items -->
+          <div id="chkItemsWrap" style="display:flex; flex-direction:column; gap:10px;"></div>
+
+          <!-- Bottom Save Bar -->
+          <div class="card no-print" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+            <div>
+              <strong id="chkBottomSummary">0 ملاحظة جاهزة للترحيل</strong>
+              <div class="card-hint">الحفظ يوثّق نتيجة الفحص في السجل بالأسفل ويضيف كل بند «ملاحظة» مباشرة إلى Observations Log برقم تسلسلي تلقائي.</div>
+            </div>
+            <button class="btn btn-primary" onclick="saveAndSyncChecklist()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg>
+              حفظ الفحص وترحيل الملاحظات
+            </button>
+          </div>
+
+          <!-- History -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title"><span class="dot"></span>سجل الفحوصات السابقة</h2>
+              <span class="card-hint" id="chkHistoryCount">0 فحص محفوظ</span>
+            </div>
+            <div id="chkHistoryWrap"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============== TAB 3: DAILY SITE REPORT =============== -->
+      <section class="tab-panel" id="tab-daily">
+        <div class="section-gap">
+          <div class="card">
+            <div class="toolbar">
+              <div class="toolbar-group">
+                <input type="text" id="dailySearch" placeholder="بحث بالمنطقة أو الأعمال أو الملاحظات..." oninput="renderDailyTable()" style="width:240px;" />
+                <select id="dailyFilterContractor" onchange="renderDailyTable()" style="width:170px;"></select>
+                <select id="dailyFilterRams" onchange="renderDailyTable()" style="width:165px;"></select>
+                <label style="font-size:12px; color:var(--text-muted); display:flex; align-items:center; gap:5px; cursor:pointer;">
+                  <input type="checkbox" id="dailyUsePeriod" onchange="renderDailyTable()" checked />
+                  تطبيق فترة اللوحة
+                </label>
+              </div>
+              <div class="toolbar-group no-print">
+                <button class="btn btn-sm" onclick="copyLastDaily()">نسخ آخر سطر</button>
+                <button class="btn btn-sm" onclick="exportCsv('daily')">تصدير CSV</button>
+                <button class="btn btn-sm btn-primary" onclick="openDailyModal()">+ إضافة تقرير مقاول</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-4" id="dailyStatsGrid"></div>
+
+          <div class="card" style="padding:0; overflow:hidden;">
+            <div class="table-wrap" style="border:0;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>التاريخ</th>
+                    <th>المقاول</th>
+                    <th>العمالة</th>
+                    <th>الوردية</th>
+                    <th>ساعات العمل</th>
+                    <th>المنطقة</th>
+                    <th>RAMS</th>
+                    <th>المعدات (مفحوص/إجمالي)</th>
+                    <th>نسبة المعدات</th>
+                    <th>تصاريح (مطابق/صادر)</th>
+                    <th>TBT</th>
+                    <th>تأهيل</th>
+                    <th>وشيكة</th>
+                    <th>مخالفات</th>
+                    <th class="no-print">إجراءات</th>
+                  </tr>
+                </thead>
+                <tbody id="dailyTableBody"></tbody>
+                <tfoot id="dailyTableFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============== TAB 4: OBSERVATIONS LOG =============== -->
+      <section class="tab-panel" id="tab-observations">
+        <div class="section-gap">
+          <div class="card">
+            <div class="toolbar" style="margin-bottom:12px;">
+              <div class="pill-row" id="obsFilterPills">
+                <button class="pill active" data-f="all" onclick="setObsFilter('all')">الكل</button>
+                <button class="pill" data-f="Open" onclick="setObsFilter('Open')">مفتوحة</button>
+                <button class="pill" data-f="In Progress" onclick="setObsFilter('In Progress')">جاري العمل</button>
+                <button class="pill" data-f="Closed" onclick="setObsFilter('Closed')">مغلقة</button>
+                <button class="pill danger" data-f="overdue" onclick="setObsFilter('overdue')">متأخرة</button>
+                <button class="pill danger" data-f="high" onclick="setObsFilter('high')">خطورة عالية</button>
+              </div>
+              <div class="toolbar-group no-print">
+                <button class="btn btn-sm" onclick="exportCsv('observations')">تصدير CSV</button>
+                <button class="btn btn-sm btn-primary" onclick="openObsModal()">+ تسجيل ملاحظة</button>
+              </div>
+            </div>
+            <div class="toolbar">
+              <div class="toolbar-group">
+                <input type="text" id="obsSearch" placeholder="بحث بالرقم أو الوصف أو المسؤول أو الموقع..." oninput="renderObsTable()" style="width:270px;" />
+                <select id="obsFilterContractor" onchange="renderObsTable()" style="width:180px;"></select>
+                <label style="font-size:12px; color:var(--text-muted); display:flex; align-items:center; gap:5px; cursor:pointer;">
+                  <input type="checkbox" id="obsUsePeriod" onchange="renderObsTable()" />
+                  تطبيق فترة اللوحة
+                </label>
+              </div>
+              <span class="card-hint" id="obsCountLabel">0 ملاحظة</span>
+            </div>
+          </div>
+
+          <div class="card" style="padding:0; overflow:hidden;">
+            <div class="table-wrap" style="border:0;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>الرقم</th>
+                    <th>التاريخ</th>
+                    <th>الموقع</th>
+                    <th>المقاول</th>
+                    <th>الخطورة</th>
+                    <th style="min-width:210px;">وصف الملاحظة</th>
+                    <th style="min-width:170px;">الإجراء التصحيحي</th>
+                    <th>الاستحقاق</th>
+                    <th>الحالة</th>
+                    <th>المسؤول</th>
+                    <th>الإغلاق</th>
+                    <th>متأخر</th>
+                    <th class="no-print">إجراءات</th>
+                  </tr>
+                </thead>
+                <tbody id="obsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============== TAB 5: CONTRACTORS =============== -->
+      <section class="tab-panel" id="tab-contractors">
+        <div class="section-gap">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title"><span class="dot"></span>أداء المقاولين (ضمن فترة Dashboard)</h2>
+                <div class="card-hint">الساعات والمخالفات والملاحظات ونسبة الالتزام والخطورة تُحسب تلقائياً.</div>
+              </div>
+              <button class="btn btn-sm btn-primary no-print" onclick="addContractorPrompt()">+ إضافة مقاول</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>المقاول</th>
+                    <th style="min-width:150px;">نطاق العمل</th>
+                    <th>ساعات العمل</th>
+                    <th>LTIs</th>
+                    <th>مخالفات HSE</th>
+                    <th>الملاحظات</th>
+                    <th>الالتزام %</th>
+                    <th>الخطورة</th>
+                    <th style="min-width:190px;">التوصيات</th>
+                  </tr>
+                </thead>
+                <tbody id="contractorsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 100-point Scoring Matrix -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title"><span class="dot"></span>تقييم الالتزام — نموذج الـ100 نقطة (5 معايير × 20)</h2>
+                <div class="card-hint">نسبة الالتزام تظهر بعد إدخال الدرجات الخمس كاملة. ملاحظة High مفتوحة أو &lt;75% = High، من 75% إلى 89% = Medium، 90%+ = Low.</div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table id="scoringTable">
+                <thead id="scoringHead"></thead>
+                <tbody id="scoringBody"></tbody>
+                <tfoot id="scoringFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============== TAB 6: SETTINGS & EXPORT =============== -->
+      <section class="tab-panel" id="tab-settings">
+        <div class="section-gap">
+          <!-- Export & Backup -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title"><span class="dot"></span>التصدير والنسخ الاحتياطي</h2>
+              <span class="card-hint">بياناتك محفوظة محلياً داخل هذا الجهاز — صدّر نسخة احتياطية بانتظام.</span>
+            </div>
+            <div class="grid-3">
+              <button class="btn btn-primary" style="padding:14px;" onclick="exportToExcel()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                تصدير ملف Excel كامل (.xlsx)
+              </button>
+              <button class="btn btn-dark" style="padding:14px;" onclick="exportJsonBackup()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg>
+                حفظ نسخة احتياطية (JSON)
+              </button>
+              <label class="btn" style="padding:14px; cursor:pointer;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                استعادة نسخة احتياطية (JSON)
+                <input type="file" accept=".json" onchange="importJsonBackup(event)" style="display:none;" />
+              </label>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:12px;">
+              <button class="btn btn-sm" onclick="window.print()">طباعة / حفظ التقرير PDF</button>
+              <button class="btn btn-sm" onclick="exportCsv('daily')">CSV التقرير اليومي</button>
+              <button class="btn btn-sm" onclick="exportCsv('observations')">CSV سجل الملاحظات</button>
+              <button class="btn btn-sm btn-ok" onclick="loadSampleData()">تحميل بيانات تجريبية للتجربة</button>
+              <button class="btn btn-sm btn-danger" onclick="clearAllData()">مسح جميع البيانات والبدء من جديد</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <!-- Manage Contractors -->
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title"><span class="dot"></span>إدارة قائمة المقاولين</h2>
+                <button class="btn btn-sm btn-primary" onclick="addContractorPrompt()">+ إضافة</button>
+              </div>
+              <div id="manageContractorsList" style="display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+
+            <!-- Manage Scoring Criteria & Guide -->
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title"><span class="dot"></span>تعديل معايير التقييم (كل معيار / 20)</h2>
+              </div>
+              <div id="manageCriteriaList" style="display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+          </div>
+
+          <!-- Dropdown Lists Viewer / Editor -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title"><span class="dot"></span>قيم القوائم المنسدلة (Lists)</h2>
+              <span class="card-hint">يمكنك تعديل القيم (قيمة في كل سطر) إذا احتجت لتخصيصها لمشروعك.</span>
+            </div>
+            <div class="grid-3" id="manageListsWrap"></div>
+          </div>
+
+          <!-- Quick Workflow Guide -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title"><span class="dot"></span>دليل الاستخدام السريع — 5 دقائق في اليوم</h2>
+            </div>
+            <div class="grid-2">
+              <div class="step-card"><div class="step-num">1</div><div><strong>في الموقع:</strong> افتح «الفحص السريع (35)»، اختر التاريخ والمقاول، وعلّم كل بند بضغطة واحدة.</div></div>
+              <div class="step-card"><div class="step-num">2</div><div><strong>ترحيل تلقائي:</strong> اضغط «حفظ وترحيل الملاحظات» ليتم إنشاء أرقام OBS-001... في السجل فوراً بدون نسخ ولصق!</div></div>
+              <div class="step-card"><div class="step-num">3</div><div><strong>المتابعة والإغلاق:</strong> من «سجل الملاحظات» اضغط «إغلاق الآن» عند التنفيذ ليُحسب تاريخ الإغلاق وحالة التأخير تلقائياً.</div></div>
+              <div class="step-card"><div class="step-num">4</div><div><strong>آخر اليوم:</strong> سجّل التقرير اليومي لكل مقاول (أو اضغط «نسخ آخر سطر» وعدّل الأرقام فقط) — الساعات تُحسب آلياً.</div></div>
+              <div class="step-card"><div class="step-num">5</div><div><strong>لوحة المؤشرات:</strong> تتحدث تلقائياً مع الرسوم البيانية، فقط حدّد فترة التقرير أو اختر «هذا الشهر».</div></div>
+              <div class="step-card"><div class="step-num">6</div><div><strong>آخر الشهر:</strong> قيّم المقاولين في جدول الـ100 نقطة، ثم صدّر ملف <strong>Excel (.xlsx)</strong> أو اطبع <strong>PDF</strong>.</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- =============== MODAL: DAILY SITE REPORT =============== -->
+<div class="modal-backdrop" id="dailyModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="dailyModalTitle">إضافة تقرير يومي لمقاول</h3>
+      <button class="btn btn-sm btn-icon" onclick="closeModal('dailyModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="dEditId" />
+      <div class="grid-3">
+        <label class="field">التاريخ *<input type="date" id="dDate" class="manual-input" /></label>
+        <label class="field">المقاول *<select id="dContractor" class="manual-input"></select></label>
+        <label class="field">المنطقة / القطاع<input type="text" id="dZone" placeholder="Zone A" /></label>
+      </div>
+      <div class="grid-3">
+        <label class="field">العمالة (Manpower) *<input type="number" min="0" id="dManpower" class="manual-input" oninput="calcDailyPreview()" placeholder="0" /></label>
+        <label class="field">ساعات الوردية *<input type="number" min="0" step="0.5" id="dShiftHours" class="manual-input" oninput="calcDailyPreview()" placeholder="10" /></label>
+        <div class="field">ساعات العمل (آلي)<div class="computed-box" id="dManHoursPreview">0</div></div>
+      </div>
+      <div class="grid-2">
+        <label class="field">الأعمال الجارية / النطاق<input type="text" id="dScope" placeholder="مثال: أعمال حدادة ونجارة مسلحة" /></label>
+        <label class="field">حالة RAMS<select id="dRams"></select></label>
+      </div>
+
+      <!-- Collapsible Heavy Equipment & Site Status (I:O in Excel) -->
+      <div>
+        <button type="button" class="collapse-toggle" onclick="toggleEquipCollapse()">
+          <span>تفاصيل المعدات الثقيلة وحالة الموقع (اختياري)</span>
+          <span id="equipCollapseIcon">▼</span>
+        </button>
+        <div class="collapse-body" id="equipCollapseBody">
+          <div class="grid-4" style="margin-bottom:10px;">
+            <label class="field">إجمالي المعدات<input type="number" min="0" id="dEqTotal" oninput="calcDailyPreview()" placeholder="0" /></label>
+            <label class="field">مفحوصة ومعتمدة<input type="number" min="0" id="dEqCert" oninput="calcDailyPreview()" placeholder="0" /></label>
+            <label class="field">موقوفة / معيبة<input type="number" min="0" id="dEqTagged" placeholder="0" /></label>
+            <label class="field">رفعات حرجة<input type="number" min="0" id="dCritLifts" placeholder="0" /></label>
+          </div>
+          <div class="grid-4">
+            <label class="field">طرق النقل<select id="dHaulRoads"></select></label>
+            <label class="field">فصل المشاة<select id="dPedestrian"></select></label>
+            <label class="field">النظافة<select id="dHousekeeping"></select></label>
+            <div class="field">نسبة فحص المعدات (آلي)<div class="computed-box" id="dEqPctPreview">—</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <label class="field">تفتيشات يومية<input type="number" min="0" id="dInspections" placeholder="0" /></label>
+        <label class="field">تصاريح صادرة (PTW)<input type="number" min="0" id="dPtwIssued" placeholder="0" /></label>
+        <label class="field">تصاريح مطابقة<input type="number" min="0" id="dPtwCompliant" placeholder="0" /></label>
+        <label class="field">جلسات TBT<input type="number" min="0" id="dTbt" placeholder="0" /></label>
+      </div>
+      <div class="grid-3">
+        <label class="field">تأهيل / تدريب (شخص)<input type="number" min="0" id="dInductions" placeholder="0" /></label>
+        <label class="field">حالات وشيكة (Near Miss)<input type="number" min="0" id="dNearMiss" placeholder="0" /></label>
+        <label class="field">مخالفات / ملاحظات<input type="number" min="0" id="dViolations" placeholder="0" /></label>
+      </div>
+      <label class="field">ملاحظات مسؤول السلامة<textarea id="dRemarks" placeholder="أي ملاحظات أو أحداث مهمة خلال الوردية..."></textarea></label>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('dailyModal')">إلغاء</button>
+      <button class="btn btn-primary" onclick="saveDailyEntry()">حفظ التقرير</button>
+    </div>
+  </div>
+</div>
+
+<!-- =============== MODAL: OBSERVATION =============== -->
+<div class="modal-backdrop" id="obsModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="obsModalTitle">تسجيل ملاحظة جديدة</h3>
+      <button class="btn btn-sm btn-icon" onclick="closeModal('obsModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="oEditId" />
+      <div class="grid-3">
+        <label class="field">رقم الملاحظة (آلي)<div class="computed-box" id="oIdPreview">OBS-001</div></label>
+        <label class="field">التاريخ *<input type="date" id="oDate" class="manual-input" /></label>
+        <label class="field">المقاول *<select id="oContractor" class="manual-input"></select></label>
+      </div>
+      <div class="grid-3">
+        <label class="field">الموقع / القطاع<input type="text" id="oLocation" placeholder="مثال: الدور الثالث - شرق" /></label>
+        <label class="field">درجة الخطورة<select id="oRisk" class="manual-input"></select></label>
+        <label class="field">الحالة<select id="oStatus" onchange="onObsStatusChange()"></select></label>
+      </div>
+      <label class="field">وصف الملاحظة *<textarea id="oDesc" class="manual-input" placeholder="اكتب وصفاً واضحاً للملاحظة أو المخالفة..."></textarea></label>
+      <label class="field">الإجراء التصحيحي المطلوب<textarea id="oAction" placeholder="ما هو الإجراء المطلوب لإغلاق الملاحظة؟"></textarea></label>
+      <div class="grid-3">
+        <label class="field">المسؤول عن الإغلاق<input type="text" id="oOwner" placeholder="اسم المشرف / المهندس" /></label>
+        <label class="field">تاريخ الاستحقاق<input type="date" id="oDue" /></label>
+        <label class="field">تاريخ الإغلاق الفعلي<input type="date" id="oClosed" /></label>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('obsModal')">إلغاء</button>
+      <button class="btn btn-primary" onclick="saveObsEntry()">حفظ الملاحظة</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+/* =====================================================================
+   CONSTANTS & EXACT DATA FROM UPLOADED EXCEL WORKBOOK
+   ===================================================================== */
+const STORAGE_KEY = 'hse_report_app_v1';
+
+const DEFAULT_CHECKLIST_ITEMS = [
+  { num: 1,  cat: 'مهمات الوقاية الشخصية', text: 'الخوذات سليمة ومربوطة كويس' },
+  { num: 2,  cat: 'مهمات الوقاية الشخصية', text: 'أحذية السلامة لابسها كل اللي في الموقع' },
+  { num: 3,  cat: 'مهمات الوقاية الشخصية', text: 'السترات العاكسة واضحة وسليمة' },
+  { num: 4,  cat: 'مهمات الوقاية الشخصية', text: 'جوانتيات ونظارات وسدادات أذن حسب طبيعة الشغل' },
+  { num: 5,  cat: 'مهمات الوقاية الشخصية', text: 'أحزمة الأمان موجودة ومفحوصة عند اللزوم' },
+  { num: 6,  cat: 'العمل على ارتفاعات والسقالات', text: 'السقالات مفحوصة ومثبتة وملصق الفحص عليها' },
+  { num: 7,  cat: 'العمل على ارتفاعات والسقالات', text: 'حواجز حماية على الحواف والفتحات' },
+  { num: 8,  cat: 'العمل على ارتفاعات والسقالات', text: 'سلالم الوصول سليمة ومثبتة' },
+  { num: 9,  cat: 'العمل على ارتفاعات والسقالات', text: 'نقاط ربط أحزمة الأمان معتمدة' },
+  { num: 10, cat: 'العمل على ارتفاعات والسقالات', text: 'فتحات الأرضيات متغطية أو محاطة بحواجز' },
+  { num: 11, cat: 'الكهرباء', text: 'الكابلات سليمة ومفيش أسلاك عريانة' },
+  { num: 12, cat: 'الكهرباء', text: 'لوحات الكهرباء مقفولة ومتعلمة' },
+  { num: 13, cat: 'الكهرباء', text: 'قواطع التسرب الأرضي (RCD) شغالة' },
+  { num: 14, cat: 'الكهرباء', text: 'المعدات الكهربائية مفحوصة وملصق عليها' },
+  { num: 15, cat: 'الكهرباء', text: 'مفيش توصيلات عشوائية أو تحميل زيادة' },
+  { num: 16, cat: 'الحفر', text: 'جوانب الحفر مدعومة أو مائلة بزاوية آمنة' },
+  { num: 17, cat: 'الحفر', text: 'حواجز وعلامات تحذير حول الحفر' },
+  { num: 18, cat: 'الحفر', text: 'مفيش أحمال أو ناتج حفر على حافة الحفر' },
+  { num: 19, cat: 'الحفر', text: 'سلم نزول وصعود آمن داخل الحفر' },
+  { num: 20, cat: 'الحفر', text: 'الحفر اتفحص النهاردة قبل بدء الشغل' },
+  { num: 21, cat: 'المعدات والرافعات', text: 'المعدات مفحوصة وملصق الفحص ساري' },
+  { num: 22, cat: 'المعدات والرافعات', text: 'المشغلين معتمدين ومعاهم تصاريح' },
+  { num: 23, cat: 'المعدات والرافعات', text: 'منطقة الرفع معزولة وممنوع الوقوف تحت الحمل' },
+  { num: 24, cat: 'المعدات والرافعات', text: 'أحزمة وويرات الرفع سليمة ومعتمدة' },
+  { num: 25, cat: 'المعدات والرافعات', text: 'موجه أحمال (ريجر) موجود والإشارات واضحة' },
+  { num: 26, cat: 'النظافة والترتيب', text: 'الممرات خالية من العوائق' },
+  { num: 27, cat: 'النظافة والترتيب', text: 'المخلفات بتتشال أول بأول' },
+  { num: 28, cat: 'النظافة والترتيب', text: 'تخزين المواد منظم ومستقر' },
+  { num: 29, cat: 'النظافة والترتيب', text: 'مفيش مسامير أو حديد بارز في الممرات' },
+  { num: 30, cat: 'النظافة والترتيب', text: 'إضاءة كافية في مناطق الشغل' },
+  { num: 31, cat: 'الحريق والإخلاء', text: 'طفايات الحريق موجودة وسارية ومكانها معروف' },
+  { num: 32, cat: 'الحريق والإخلاء', text: 'مخارج الطوارئ خالية ومتعلمة' },
+  { num: 33, cat: 'الحريق والإخلاء', text: 'نقطة التجمع معروفة ومتعلمة' },
+  { num: 34, cat: 'الحريق والإخلاء', text: 'المواد القابلة للاشتعال مخزنة بأمان' },
+  { num: 35, cat: 'الحريق والإخلاء', text: 'تصريح أعمال ساخنة موجود عند اللزوم' }
+];
+
+const DEFAULT_CONTRACTORS = [
+  'شركة الحازق', 'شركة سمارت', 'MCC', 'ديجرام', 'داود', 'الفتح', 'الجارحي', 'ايمك', 'فرج سلطان'
+];
+
+const DEFAULT_CRITERIA = [
+  'مهمات الوقاية وتصاريح العمل (PTW)',
+  'العمل على ارتفاعات والسقالات والحفر',
+  'المعدات والرفع والكهرباء',
+  'النظافة والتنظيم وفصل المشاة',
+  'إغلاق الملاحظات في المواعيد والتدريب / TBT'
+];
+
+const DEFAULT_LISTS = {
+  risk: ['High', 'Medium', 'Low'],
+  status: ['Open', 'In Progress', 'Closed'],
+  rams: ['Compliant', 'Action Required', 'Work Stopped'],
+  haulRoads: ['Good / Safe', 'Needs Maintenance', 'Unsafe / Closed'],
+  pedestrian: ['Yes', 'Partial', 'No'],
+  housekeeping: ['Good', 'Needs Improvement', 'Poor'],
+  checkStatus: ['سليم', 'ملاحظة', 'غير منطبق']
+};
+
+function todayISO() {
+  const d = new Date();
+  const tz = d.getTimezoneOffset() * 60000;
+  return new Date(d.getTime() - tz).toISOString().slice(0, 10);
+}
+
+function makeDefaultState() {
+  const chkItems = {};
+  DEFAULT_CHECKLIST_ITEMS.forEach(it => {
+    chkItems[it.num] = { status: '', risk: 'Medium', action: '', owner: '', dueDate: '', obsId: '' };
+  });
+  return {
+    theme: 'light',
+    meta: { project: '', client: '', docRef: '', revision: '', fromDate: '', toDate: '' },
+    kpiTargets: { lti: 0, mtc: 0, fac: '', nearMiss: 5, ptw: 100, tbt: '', inductions: '', openObs: 0, closureRate: 90 },
+    manual: { lti: '', mtc: '', fac: '', inspectionsPlanned: '', majorFound: '', minorFound: '', majorLogged: '' },
+    lists: JSON.parse(JSON.stringify(DEFAULT_LISTS)),
+    criteria: [...DEFAULT_CRITERIA],
+    contractors: DEFAULT_CONTRACTORS.map(name => ({
+      name, scope: '', ltis: '', recommendations: '', scores: ['', '', '', '', '']
+    })),
+    dailyReports: [],
+    observations: [],
+    nextObsSeq: 1,
+    activeChecklist: { date: todayISO(), contractor: DEFAULT_CONTRACTORS[0], location: '', inspector: '', items: chkItems },
+    checklistHistory: []
+  };
+}
+
+let state = loadState();
+let currentTab = 'dashboard';
+let chkActiveCat = 'الكل';
+let obsFilter = 'all';
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return makeDefaultState();
+    const parsed = JSON.parse(raw);
+    const def = makeDefaultState();
+    return Object.assign(def, parsed, {
+      meta: Object.assign(def.meta, parsed.meta || {}),
+      kpiTargets: Object.assign(def.kpiTargets, parsed.kpiTargets || {}),
+      manual: Object.assign(def.manual, parsed.manual || {}),
+      lists: Object.assign(def.lists, parsed.lists || {}),
+      activeChecklist: Object.assign(def.activeChecklist, parsed.activeChecklist || {})
+    });
+  } catch (e) {
+    return makeDefaultState();
+  }
+}
+
+let saveTimer = null;
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    const el = document.getElementById('saveStatusText');
+    if (el) {
+      const t = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+      el.textContent = `محفوظ تلقائياً (${t})`;
+    }
+  } catch (e) {
+    showToast('تعذر الحفظ المحلي — مساحة التخزين ممتلئة', 'danger');
+  }
+}
+function saveDebounced() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveState, 180);
+}
+
+/* =====================================================================
+   HELPERS & CALCULATIONS (100% MATCHING EXCEL FORMULAS)
+   ===================================================================== */
+function esc(v) {
+  return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function isNum(v) {
+  return v !== '' && v !== null && v !== undefined && !isNaN(Number(v));
+}
+function toNum(v) { return isNum(v) ? Number(v) : 0; }
+function fmtInt(n) { return Math.round(n).toLocaleString('en-US'); }
+function fmtPct(ratio) { return (ratio === null || isNaN(ratio)) ? '—' : Math.round(ratio * 100) + '%'; }
+
+function inPeriod(dateStr) {
+  const from = state.meta.fromDate;
+  const to = state.meta.toDate;
+  if (!from && !to) return true;
+  if (!dateStr) return false;
+  if (from && dateStr < from) return false;
+  if (to && dateStr > to) return false;
+  return true;
+}
+
+function isObsOverdue(obs) {
+  if (!obs) return '';
+  if (obs.status === 'Closed' || (obs.closedDate && obs.closedDate !== '')) return 'No';
+  if (!obs.dueDate) return '';
+  return obs.dueDate < todayISO() ? 'Yes' : 'No';
+}
+
+function nextObsIdFormatted() {
+  const id = 'OBS-' + String(state.nextObsSeq).padStart(3, '0');
+  state.nextObsSeq++;
+  return id;
+}
+
+function getContractorScore(c) {
+  const sc = c.scores || [];
+  let filled = 0, sum = 0;
+  for (let i = 0; i < 5; i++) {
+    if (isNum(sc[i])) { filled++; sum += Number(sc[i]); }
+  }
+  return filled < 5 ? null : sum; // null means "—" until all 5 entered
+}
+
+function getContractorRisk(c) {
+  const hasOpenHigh = state.observations.some(o =>
+    o.contractor === c.name && o.risk === 'High' && o.status !== 'Closed'
+  );
+  if (hasOpenHigh) return 'High';
+  const totalScore = getContractorScore(c);
+  if (totalScore === null) return '—';
+  const pct = totalScore / 100;
+  if (pct < 0.75) return 'High';
+  if (pct < 0.90) return 'Medium';
+  return 'Low';
+}
+
+function showToast(msg, type = 'ok') {
+  const wrap = document.getElementById('toastWrap');
+  const div = document.createElement('div');
+  div.className = 'toast ' + type;
+  div.textContent = msg;
+  wrap.appendChild(div);
+  setTimeout(() => {
+    div.style.opacity = '0';
+    div.style.transform = 'translateY(8px)';
+    div.style.transition = 'all 0.2s';
+    setTimeout(() => div.remove(), 220);
+  }, 3000);
+}
+
+/* =====================================================================
+   NAVIGATION & THEME
+   ===================================================================== */
+const TAB_TITLES = {
+  dashboard:    ['لوحة مؤشرات السلامة (Dashboard)', 'ملخص الأداء التلقائي ومؤشرات الفترة'],
+  checklist:    ['قائمة الفحص السريع (35 بنداً)', 'جولة الموقع اليومية مع الترحيل التلقائي لسجل الملاحظات'],
+  daily:        ['التقرير اليومي للموقع', 'سطر لكل مقاول في اليوم مع حساب ساعات العمل ونسبة فحص المعدات'],
+  observations: ['سجل الملاحظات والإجراءات التصحيحية', 'الترقيم التلقائي وحالة التأخير والإغلاق السريع'],
+  contractors:  ['أداء المقاولين وتقييم الالتزام', 'ملخص الساعات والملاحظات + نموذج الـ100 نقطة (5×20)'],
+  settings:     ['الإعدادات والتصدير والنسخ الاحتياطي', 'تصدير Excel/PDF/JSON وإدارة القوائم ودليل الاستخدام']
+};
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  const [title, sub] = TAB_TITLES[tab] || ['', ''];
+  document.getElementById('topbarTitle').textContent = title;
+  document.getElementById('topbarSub').textContent = sub;
+  toggleSidebar(false);
+  renderAll();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function toggleSidebar(open) {
+  document.getElementById('sidebar').classList.toggle('open', open);
+  document.getElementById('sidebarBackdrop').classList.toggle('open', open);
+}
+
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', state.theme === 'dark' ? 'dark' : 'light');
+  document.getElementById('themeBtnLabel').textContent = state.theme === 'dark' ? 'نهاري' : 'داكن';
+}
+function toggleTheme() {
+  state.theme = state.theme === 'dark' ? 'light' : 'dark';
+  applyTheme();
+  saveState();
+}
+
+/* =====================================================================
+   UPDATE BADGES & MASTER RENDER
+   ===================================================================== */
+function updateNavBadges() {
+  const chkItems = state.activeChecklist.items || {};
+  const done = Object.values(chkItems).filter(x => x.status).length;
+  document.getElementById('navBadgeChk').textContent = `${done}/35`;
+  document.getElementById('navBadgeDaily').textContent = state.dailyReports.length;
+  const openCount = state.observations.filter(o => o.status !== 'Closed').length;
+  const obsBadge = document.getElementById('navBadgeObs');
+  obsBadge.textContent = openCount;
+  obsBadge.style.display = openCount > 0 ? 'inline-block' : 'none';
+}
+
+function populateSelectOptions() {
+  const contractors = state.contractors.map(c => c.name);
+  const fill = (id, opts, placeholder = null) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const prev = el.value;
+    let html = placeholder !== null ? `<option value="">${esc(placeholder)}</option>` : '';
+    html += opts.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('');
+    el.innerHTML = html;
+    if (opts.includes(prev) || prev === '') el.value = prev;
+  };
+  fill('chkContractor', contractors);
+  fill('dailyFilterContractor', contractors, 'كل المقاولين');
+  fill('obsFilterContractor', contractors, 'كل المقاولين');
+  fill('dContractor', contractors);
+  fill('oContractor', contractors);
+  fill('dailyFilterRams', state.lists.rams, 'كل حالات RAMS');
+  fill('dRams', state.lists.rams, '—');
+  fill('dHaulRoads', state.lists.haulRoads, '—');
+  fill('dPedestrian', state.lists.pedestrian, '—');
+  fill('dHousekeeping', state.lists.housekeeping, '—');
+  fill('oRisk', state.lists.risk);
+  fill('oStatus', state.lists.status);
+}
+
+function renderAll() {
+  updateNavBadges();
+  populateSelectOptions();
+  renderPrintHeader();
+  if (currentTab === 'dashboard') renderDashboard();
+  if (currentTab === 'checklist') renderChecklist();
+  if (currentTab === 'daily') renderDailyTable();
+  if (currentTab === 'observations') renderObsTable();
+  if (currentTab === 'contractors') renderContractors();
+  if (currentTab === 'settings') renderSettings();
+}
+
+function renderPrintHeader() {
+  const m = state.meta;
+  const parts = [];
+  if (m.project) parts.push(`المشروع: ${m.project}`);
+  if (m.client) parts.push(`العميل: ${m.client}`);
+  if (m.docRef) parts.push(`الكود: ${m.docRef}`);
+  if (m.revision) parts.push(`المراجعة: ${m.revision}`);
+  if (m.fromDate || m.toDate) parts.push(`الفترة: ${m.fromDate || '...'} إلى ${m.toDate || '...'}`);
+  document.getElementById('printMeta').textContent = parts.join('  |  ') || 'تقرير السلامة والصحة المهنية';
+  document.getElementById('printDate').textContent = 'تاريخ الطباعة: ' + todayISO();
+}
+
+/* =====================================================================
+   DASHBOARD
+   ===================================================================== */
+function updateMeta(k, v) {
+  state.meta[k] = v;
+  saveDebounced();
+  renderDashboard();
+  renderPrintHeader();
+}
+function updateManual(k, v) {
+  state.manual[k] = v === '' ? '' : Number(v);
+  saveDebounced();
+  renderDashboard();
+}
+function updateKpiTarget(k, v) {
+  state.kpiTargets[k] = v === '' ? '' : Number(v);
+  saveDebounced();
+  renderDashboard();
+}
+function setPeriodPreset(preset) {
+  const today = new Date();
+  const fmt = d => {
+    const tz = d.getTimezoneOffset() * 60000;
+    return new Date(d.getTime() - tz).toISOString().slice(0, 10);
+  };
+  if (preset === 'all') {
+    state.meta.fromDate = ''; state.meta.toDate = '';
+  } else if (preset === 'today') {
+    const t = fmt(today); state.meta.fromDate = t; state.meta.toDate = t;
+  } else if (preset === 'week') {
+    const start = new Date(today); start.setDate(today.getDate() - 6);
+    state.meta.fromDate = fmt(start); state.meta.toDate = fmt(today);
+  } else if (preset === 'month') {
+    const start = new Date(today.getFullYear(), today.getMonth(), 1);
+    const end = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+    state.meta.fromDate = fmt(start); state.meta.toDate = fmt(end);
+  }
+  saveState();
+  renderDashboard();
+}
+
+function kpiStatus(direction, target, actual) {
+  if (direction === '—' || !isNum(target) || !isNum(actual)) return { label: '—', cls: 'badge-na' };
+  const t = Number(target), a = Number(actual);
+  if (direction === 'Lower is better') {
+    return a <= t ? { label: 'مطابق | On target', cls: 'badge-ok' } : { label: 'يحتاج إجراء | Action', cls: 'badge-danger' };
+  }
+  return a >= t ? { label: 'مطابق | On target', cls: 'badge-ok' } : { label: 'أقل من المستهدف', cls: 'badge-warn' };
+}
+
+function renderDashboard() {
+  document.getElementById('metaProject').value = state.meta.project || '';
+  document.getElementById('metaClient').value = state.meta.client || '';
+  document.getElementById('metaDocRef').value = state.meta.docRef || '';
+  document.getElementById('metaRev').value = state.meta.revision || '';
+  document.getElementById('metaFrom').value = state.meta.fromDate || '';
+  document.getElementById('metaTo').value = state.meta.toDate || '';
+
+  document.getElementById('manInspPlanned').value = state.manual.inspectionsPlanned ?? '';
+  document.getElementById('manMajorFound').value = state.manual.majorFound ?? '';
+  document.getElementById('manMinorFound').value = state.manual.minorFound ?? '';
+  document.getElementById('manMajorLogged').value = state.manual.majorLogged ?? '';
+
+  const daily = state.dailyReports.filter(r => r.contractor && inPeriod(r.date));
+  const obsP = state.observations.filter(o => inPeriod(o.date));
+
+  const totalManHours = daily.reduce((s, r) => s + (toNum(r.manpower) * toNum(r.shiftHours)), 0);
+  const totalNearMiss = daily.reduce((s, r) => s + toNum(r.nearMisses), 0);
+  const ptwIssued = daily.reduce((s, r) => s + toNum(r.ptwIssued), 0);
+  const ptwCompliant = daily.reduce((s, r) => s + toNum(r.ptwCompliant), 0);
+  const ptwPct = ptwIssued > 0 ? (ptwCompliant / ptwIssued) * 100 : null;
+  const totalTbt = daily.reduce((s, r) => s + toNum(r.tbt), 0);
+  const totalInd = daily.reduce((s, r) => s + toNum(r.inductions), 0);
+  const totalInsp = daily.reduce((s, r) => s + toNum(r.dailyInspections), 0);
+  const totalViol = daily.reduce((s, r) => s + toNum(r.violations), 0);
+
+  const obsTotal = obsP.length;
+  const obsClosed = obsP.filter(o => o.status === 'Closed').length;
+  const obsOpen = obsTotal - obsClosed;
+  const obsOverdue = obsP.filter(o => isObsOverdue(o) === 'Yes').length;
+  const obsOpenHigh = obsP.filter(o => o.risk === 'High' && o.status !== 'Closed').length;
+  const obsClosurePct = obsTotal > 0 ? (obsClosed / obsTotal) * 100 : null;
+  const obsOnTimeAll = state.observations.filter(o => o.dueDate && o.closedDate && o.closedDate <= o.dueDate).length;
+
+  // Top highlight cards
+  document.getElementById('dashTopCards').innerHTML = `
+    <div class="stat-tile teal">
+      <div class="stat-label">إجمالي ساعات العمل</div>
+      <div class="stat-val">${fmtInt(totalManHours)}</div>
+      <div class="stat-meta">${daily.length} تقرير يومي في الفترة</div>
+    </div>
+    <div class="stat-tile ${ptwPct === null ? '' : (ptwPct >= 100 ? 'ok' : ptwPct >= 85 ? 'warn' : 'danger')}">
+      <div class="stat-label">الالتزام بتصاريح العمل (PTW)</div>
+      <div class="stat-val">${ptwPct === null ? '—' : Math.round(ptwPct) + '%'}</div>
+      <div class="stat-meta">${ptwCompliant} مطابق من ${ptwIssued} تصريح</div>
+    </div>
+    <div class="stat-tile ${obsOpenHigh > 0 || obsOverdue > 0 ? 'danger' : obsOpen > 0 ? 'warn' : 'ok'}">
+      <div class="stat-label">ملاحظات مفتوحة / متأخرة</div>
+      <div class="stat-val">${obsOpen} <span style="font-size:15px; font-weight:600; color:var(--text-muted);">/ ${obsOverdue} متأخر</span></div>
+      <div class="stat-meta">${obsOpenHigh} عالية الخطورة مفتوحة</div>
+    </div>
+    <div class="stat-tile ${obsClosurePct === null ? '' : (obsClosurePct >= 90 ? 'ok' : obsClosurePct >= 70 ? 'warn' : 'danger')}">
+      <div class="stat-label">نسبة إغلاق الملاحظات</div>
+      <div class="stat-val">${obsClosurePct === null ? '—' : Math.round(obsClosurePct) + '%'}</div>
+      <div class="stat-meta">${obsClosed} مغلقة من ${obsTotal}</div>
+    </div>
+  `;
+
+  // KPI rows (Exact 11 from Excel)
+  const kpis = [
+    { name: 'إجمالي ساعات العمل | Total Man-Hours', unit: 'hour', target: '—', targetInput: null, actual: daily.length && totalManHours > 0 ? fmtInt(totalManHours) : '—', actualNum: null, dir: '—' },
+    { name: 'إصابات مضيعة للوقت | LTI', unit: 'case', target: state.kpiTargets.lti, targetKey: 'lti', actualKey: 'lti', actual: state.manual.lti, dir: 'Lower is better' },
+    { name: 'إصابات علاج طبي | MTC', unit: 'case', target: state.kpiTargets.mtc, targetKey: 'mtc', actualKey: 'mtc', actual: state.manual.mtc, dir: 'Lower is better' },
+    { name: 'إسعافات أولية | FAC', unit: 'case', target: state.kpiTargets.fac, targetKey: 'fac', actualKey: 'fac', actual: state.manual.fac, dir: 'Lower is better' },
+    { name: 'حالات وشيكة الحدوث | Near Miss', unit: 'report', target: state.kpiTargets.nearMiss, targetKey: 'nearMiss', actual: daily.length ? totalNearMiss : '—', actualNum: daily.length ? totalNearMiss : '', dir: 'Higher is better' },
+    { name: 'الالتزام بتصاريح العمل | PTW %', unit: '%', target: state.kpiTargets.ptw, targetKey: 'ptw', actual: ptwPct !== null ? Math.round(ptwPct) + '%' : '—', actualNum: ptwPct !== null ? ptwPct : '', dir: 'Higher is better' },
+    { name: 'توعية السلامة | Toolbox Talks (TBT)', unit: 'session', target: state.kpiTargets.tbt, targetKey: 'tbt', actual: daily.length ? totalTbt : '—', actualNum: daily.length ? totalTbt : '', dir: 'Higher is better' },
+    { name: 'تأهيل وتدريب العمال | Inductions', unit: 'person', target: state.kpiTargets.inductions, targetKey: 'inductions', actual: daily.length ? totalInd : '—', actualNum: daily.length ? totalInd : '', dir: 'Higher is better' },
+    { name: 'التفتيشات المنفذة | Inspections', unit: 'no.', target: isNum(state.manual.inspectionsPlanned) ? state.manual.inspectionsPlanned : '—', actual: daily.length ? totalInsp : '—', actualNum: daily.length ? totalInsp : '', dir: 'Higher is better' },
+    { name: 'الملاحظات المفتوحة | Open Obs.', unit: 'no.', target: state.kpiTargets.openObs, targetKey: 'openObs', actual: obsTotal > 0 ? obsOpen : '—', actualNum: obsTotal > 0 ? obsOpen : '', dir: 'Lower is better' },
+    { name: 'نسبة إغلاق الملاحظات | Closure Rate', unit: '%', target: state.kpiTargets.closureRate, targetKey: 'closureRate', actual: obsClosurePct !== null ? Math.round(obsClosurePct) + '%' : '—', actualNum: obsClosurePct !== null ? obsClosurePct : '', dir: 'Higher is better' }
+  ];
+
+  document.getElementById('kpiTableBody').innerHTML = kpis.map(k => {
+    const tVal = k.targetKey ? `<input type="number" class="td-input manual-input" value="${esc(k.target)}" onchange="updateKpiTarget('${k.targetKey}', this.value)" />` : `<span class="num">${esc(k.target)}</span>`;
+    const aVal = k.actualKey ? `<input type="number" min="0" class="td-input manual-input" value="${esc(k.actual)}" onchange="updateManual('${k.actualKey}', this.value)" />` : `<span class="num" style="font-weight:800;">${esc(k.actual)}</span>`;
+    const st = kpiStatus(k.dir, k.targetKey ? k.target : k.target, k.actualKey ? k.actual : k.actualNum);
+    const dirLabel = k.dir === 'Lower is better' ? 'الأقل أفضل ↓' : (k.dir === 'Higher is better' ? 'الأعلى أفضل ↑' : '—');
+    return `<tr>
+      <td style="font-weight:600;">${esc(k.name)}</td>
+      <td>${esc(k.unit)}</td>
+      <td>${tVal}</td>
+      <td>${aVal}</td>
+      <td style="font-size:12px; color:var(--text-muted);">${dirLabel}</td>
+      <td><span class="badge ${st.cls}">${esc(st.label)}</span></td>
+    </tr>`;
+  }).join('');
+
+  // Manual summary calculations
+  const majFound = state.manual.majorFound;
+  const majLogged = state.manual.majorLogged;
+  document.getElementById('compMajorPct').textContent = (isNum(majFound) && Number(majFound) > 0 && isNum(majLogged))
+    ? Math.round((Number(majLogged) / Number(majFound)) * 100) + '%' : '—';
+  document.getElementById('compDailyViol').textContent = daily.length ? fmtInt(totalViol) : '—';
+
+  // C: Observations Summary
+  const obsRows = [
+    ['إجمالي الملاحظات', obsTotal, ''],
+    ['مغلقة | Closed', obsClosed, 'color:var(--ok)'],
+    ['مفتوحة | Open', obsOpen, obsOpen > 0 ? 'color:var(--warn)' : ''],
+    ['متأخرة | Overdue', obsOverdue, obsOverdue > 0 ? 'color:var(--danger)' : ''],
+    ['مفتوحة عالية الخطورة', obsOpenHigh, obsOpenHigh > 0 ? 'color:var(--danger)' : ''],
+    ['نسبة الإغلاق', obsClosurePct === null ? '—' : Math.round(obsClosurePct) + '%', 'color:var(--brand-600)'],
+    ['مغلقة قبل الاستحقاق (كل السجل)', obsOnTimeAll, '']
+  ];
+  document.getElementById('dashObsSummary').innerHTML = obsRows.map(([l, v, style]) => `
+    <div style="display:flex; justify-content:space-between; align-items:center; padding:7px 10px; background:var(--surface-2); border-radius:8px; border:1px solid var(--border);">
+      <span style="font-size:12.5px; color:var(--text-muted); font-weight:600;">${l}</span>
+      <span class="num" style="font-size:15px; font-weight:800; ${style}">${v}</span>
+    </div>
+  `).join('');
+
+  // D: Latest Quick Checklist
+  const latestChk = state.checklistHistory.length > 0 ? state.checklistHistory[0] : null;
+  const activeDone = Object.values(state.activeChecklist.items || {}).filter(x => x.status).length;
+  if (latestChk) {
+    const pct = (latestChk.okCount + latestChk.noteCount) > 0
+      ? Math.round((latestChk.okCount / (latestChk.okCount + latestChk.noteCount)) * 100) + '%' : '—';
+    document.getElementById('dashLatestChk').innerHTML = `
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div style="display:flex; justify-content:space-between; padding:7px 10px; background:var(--surface-2); border-radius:8px;">
+          <span style="font-size:12.5px; color:var(--text-muted);">التاريخ</span><strong>${esc(latestChk.date)}</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; padding:7px 10px; background:var(--surface-2); border-radius:8px;">
+          <span style="font-size:12.5px; color:var(--text-muted);">المقاول</span><strong>${esc(latestChk.contractor)}</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; padding:7px 10px; background:var(--surface-2); border-radius:8px;">
+          <span style="font-size:12.5px; color:var(--text-muted);">المنطقة</span><strong>${esc(latestChk.location || '—')}</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; padding:7px 10px; background:var(--ok-bg); border:1px solid var(--ok-border); border-radius:8px;">
+          <span style="font-size:12.5px; color:var(--ok);">سليم / ملاحظات</span><strong style="color:var(--ok);">${latestChk.okCount} سليم / ${latestChk.noteCount} ملاحظة</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; padding:7px 10px; background:var(--brand-50); border:1px solid var(--border); border-radius:8px;">
+          <span style="font-size:12.5px; color:var(--brand-700);">نسبة السلامة</span><strong style="font-size:16px; color:var(--brand-600);">${pct}</strong>
+        </div>
+      </div>`;
+  } else {
+    document.getElementById('dashLatestChk').innerHTML = `
+      <div class="empty-state" style="padding:20px 10px;">
+        <div style="font-weight:700; margin-bottom:4px;">لا يوجد فحص محفوظ بعد</div>
+        <div style="font-size:12px;">${activeDone > 0 ? `لديك فحص قيد الإدخال (${activeDone}/35 بند)` : 'ابدأ أول جولة من تبويب الفحص السريع.'}</div>
+      </div>`;
+  }
+
+  // Charts
+  renderComplianceChart();
+  renderManHoursChart(daily);
+}
+
+function renderComplianceChart() {
+  const scored = state.contractors.map(c => ({ name: c.name, val: getContractorScore(c) }));
+  const anyScored = scored.some(x => x.val !== null);
+  const el = document.getElementById('chartCompliance');
+  if (!anyScored) {
+    el.innerHTML = `<div class="empty-state" style="padding:24px 10px;">أدخل درجات التقييم في تبويب «المقاولون والتقييم» لعرض الرسم البياني.</div>`;
+    return;
+  }
+  el.innerHTML = `<div class="chart-bars">` + scored.map(x => {
+    const pct = x.val === null ? 0 : Math.min(100, Math.max(0, x.val));
+    const color = x.val === null ? 'var(--border)' : pct >= 90 ? '#15803d' : pct >= 75 ? '#d97706' : '#c0392b';
+    return `<div class="bar-row">
+      <div class="bar-label" title="${esc(x.name)}">${esc(x.name)}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${color};"></div></div>
+      <div class="bar-val">${x.val === null ? '—' : pct + '%'}</div>
+    </div>`;
+  }).join('') + `</div>`;
+}
+
+function renderManHoursChart(daily) {
+  const map = {};
+  state.contractors.forEach(c => map[c.name] = 0);
+  daily.forEach(r => { map[r.contractor] = (map[r.contractor] || 0) + toNum(r.manpower) * toNum(r.shiftHours); });
+  const arr = Object.entries(map).filter(([,v]) => v > 0).sort((a,b) => b[1] - a[1]);
+  const el = document.getElementById('chartManHours');
+  if (arr.length === 0) {
+    el.innerHTML = `<div class="empty-state" style="padding:24px 10px;">أضف تقارير يومية في تبويب «التقرير اليومي» لعرض ساعات العمل.</div>`;
+    return;
+  }
+  const max = arr[0][1] || 1;
+  el.innerHTML = `<div class="chart-bars">` + arr.map(([name, val]) => `
+    <div class="bar-row">
+      <div class="bar-label" title="${esc(name)}">${esc(name)}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${(val/max)*100}%; background:var(--brand-600);"></div></div>
+      <div class="bar-val">${fmtInt(val)}</div>
+    </div>
+  `).join('') + `</div>`;
+}
+
+/* =====================================================================
+   QUICK CHECKLIST (35 ITEMS + AUTO-TRANSFER TO OBSERVATIONS)
+   ===================================================================== */
+function updateChkMeta(k, v) {
+  state.activeChecklist[k] = v;
+  saveDebounced();
+}
+
+function renderChecklist() {
+  const ac = state.activeChecklist;
+  document.getElementById('chkDate').value = ac.date || todayISO();
+  document.getElementById('chkContractor').value = ac.contractor || (state.contractors[0]?.name || '');
+  document.getElementById('chkLocation').value = ac.location || '';
+  document.getElementById('chkInspector').value = ac.inspector || '';
+
+  const cats = ['الكل', ...new Set(DEFAULT_CHECKLIST_ITEMS.map(i => i.cat))];
+  document.getElementById('chkCategoryPills').innerHTML = cats.map(c =>
+    `<button class="pill ${chkActiveCat === c ? 'active' : ''}" onclick="setChkCat('${esc(c)}')">${esc(c)}</button>`
+  ).join('');
+
+  renderChecklistSummary();
+  renderChecklistItems();
+  renderChecklistHistory();
+}
+
+function setChkCat(cat) {
+  chkActiveCat = cat;
+  renderChecklist();
+}
+
+function renderChecklistSummary() {
+  const vals = Object.values(state.activeChecklist.items || {});
+  const ok = vals.filter(x => x.status === 'سليم').length;
+  const note = vals.filter(x => x.status === 'ملاحظة').length;
+  const na = vals.filter(x => x.status === 'غير منطبق').length;
+  const done = ok + note + na;
+  const pct = (ok + note) > 0 ? Math.round((ok / (ok + note)) * 100) + '%' : '—';
+
+  document.getElementById('chkSummaryGrid').innerHTML = `
+    <div class="stat-tile ok" style="padding:10px 12px;"><div class="stat-label">سليم</div><div class="stat-val" style="font-size:20px;">${ok}</div></div>
+    <div class="stat-tile danger" style="padding:10px 12px;"><div class="stat-label">ملاحظة</div><div class="stat-val" style="font-size:20px;">${note}</div></div>
+    <div class="stat-tile" style="padding:10px 12px;"><div class="stat-label">غير منطبق</div><div class="stat-val" style="font-size:20px; color:var(--na);">${na}</div></div>
+    <div class="stat-tile teal" style="padding:10px 12px;"><div class="stat-label">نسبة السلامة</div><div class="stat-val" style="font-size:20px;">${pct}</div></div>
+    <div class="stat-tile" style="padding:10px 12px;"><div class="stat-label">اكتمل الفحص</div><div class="stat-val" style="font-size:20px;">${done} / 35</div></div>
+  `;
+  document.getElementById('chkProgressFill').style.width = `${(done / 35) * 100}%`;
+  document.getElementById('chkBottomSummary').textContent = note > 0
+    ? `${note} ملاحظة جاهزة للترحيل التلقائي إلى سجل الملاحظات`
+    : 'لا توجد ملاحظات مسجلة في هذا الفحص حالياً';
+  updateNavBadges();
+}
+
+function renderChecklistItems() {
+  const onlyNotes = document.getElementById('chkOnlyNotes').checked;
+  const items = DEFAULT_CHECKLIST_ITEMS.filter(it => {
+    if (chkActiveCat !== 'الكل' && it.cat !== chkActiveCat) return false;
+    const st = (state.activeChecklist.items[it.num] || {}).status;
+    if (onlyNotes && st !== 'ملاحظة') return false;
+    return true;
+  });
+
+  if (items.length === 0) {
+    document.getElementById('chkItemsWrap').innerHTML = `<div class="card empty-state">لا توجد بنود مطابقة للفلتر الحالي.</div>`;
+    return;
+  }
+
+  document.getElementById('chkItemsWrap').innerHTML = items.map(it => {
+    const rec = state.activeChecklist.items[it.num] || { status: '', risk: 'Medium', action: '', owner: '', dueDate: '', obsId: '' };
+    const cls = rec.status === 'سليم' ? 'status-ok' : rec.status === 'ملاحظة' ? 'status-note' : rec.status === 'غير منطبق' ? 'status-na' : '';
+    const riskOpts = state.lists.risk.map(r => `<option value="${esc(r)}" ${rec.risk === r ? 'selected' : ''}>${esc(r)}</option>`).join('');
+    return `
+      <div class="chk-item ${cls}">
+        <div class="chk-row">
+          <div class="chk-info">
+            <div class="chk-num">${it.num}</div>
+            <div>
+              <div class="chk-cat">${esc(it.cat)} ${rec.obsId ? `<span class="badge badge-danger" style="margin-right:6px;">${esc(rec.obsId)}</span>` : ''}</div>
+              <div class="chk-title">${esc(it.text)}</div>
+            </div>
+          </div>
+          <div class="seg-group">
+            <button type="button" class="seg-btn ${rec.status === 'سليم' ? 'active-ok' : ''}" onclick="setChkItemStatus(${it.num}, 'سليم')">✓ سليم</button>
+            <button type="button" class="seg-btn ${rec.status === 'ملاحظة' ? 'active-note' : ''}" onclick="setChkItemStatus(${it.num}, 'ملاحظة')">! ملاحظة</button>
+            <button type="button" class="seg-btn ${rec.status === 'غير منطبق' ? 'active-na' : ''}" onclick="setChkItemStatus(${it.num}, 'غير منطبق')">— غير منطبق</button>
+          </div>
+        </div>
+        ${rec.status === 'ملاحظة' ? `
+          <div class="chk-detail">
+            <label class="field">درجة الخطورة
+              <select onchange="updateChkItemField(${it.num}, 'risk', this.value)">${riskOpts}</select>
+            </label>
+            <label class="field">ملاحظة / إجراء تصحيحي مطلوب
+              <input type="text" value="${esc(rec.action)}" oninput="updateChkItemField(${it.num}, 'action', this.value)" placeholder="تفاصيل الملاحظة والإجراء المطلوب..." />
+            </label>
+            <label class="field">المسؤول
+              <input type="text" value="${esc(rec.owner)}" oninput="updateChkItemField(${it.num}, 'owner', this.value)" placeholder="اسم المسؤول" />
+            </label>
+            <label class="field">تاريخ الاستحقاق
+              <input type="date" value="${esc(rec.dueDate)}" onchange="updateChkItemField(${it.num}, 'dueDate', this.value)" />
+            </label>
+          </div>` : ''}
+      </div>`;
+  }).join('');
+}
+
+function setChkItemStatus(num, status) {
+  if (!state.activeChecklist.items[num]) {
+    state.activeChecklist.items[num] = { status: '', risk: 'Medium', action: '', owner: '', dueDate: '', obsId: '' };
+  }
+  const cur = state.activeChecklist.items[num];
+  cur.status = cur.status === status ? '' : status;
+  if (cur.status === 'ملاحظة' && !cur.risk) cur.risk = 'Medium';
+  saveDebounced();
+  renderChecklistSummary();
+  renderChecklistItems();
+}
+
+function updateChkItemField(num, k, v) {
+  state.activeChecklist.items[num][k] = v;
+  saveDebounced();
+}
+
+function markAllVisibleOk() {
+  DEFAULT_CHECKLIST_ITEMS.forEach(it => {
+    if (chkActiveCat !== 'الكل' && it.cat !== chkActiveCat) return;
+    if (!state.activeChecklist.items[it.num]) {
+      state.activeChecklist.items[it.num] = { status: '', risk: 'Medium', action: '', owner: '', dueDate: '', obsId: '' };
+    }
+    if (!state.activeChecklist.items[it.num].status) {
+      state.activeChecklist.items[it.num].status = 'سليم';
+    }
+  });
+  saveState();
+  renderChecklistSummary();
+  renderChecklistItems();
+  showToast('تم تعليم البنود غير المحددة كـ «سليم»');
+}
+
+function resetActiveChecklist() {
+  if (!confirm('هل تريد تفريغ القائمة الحالية للبدء بفحص جديد؟')) return;
+  const items = {};
+  DEFAULT_CHECKLIST_ITEMS.forEach(it => {
+    items[it.num] = { status: '', risk: 'Medium', action: '', owner: '', dueDate: '', obsId: '' };
+  });
+  state.activeChecklist = {
+    date: todayISO(),
+    contractor: state.contractors[0]?.name || '',
+    location: '',
+    inspector: state.activeChecklist.inspector || '',
+    items
+  };
+  saveState();
+  renderChecklist();
+  showToast('تم تجهيز قائمة فحص جديدة');
+}
+
+function saveAndSyncChecklist() {
+  const ac = state.activeChecklist;
+  if (!ac.date || !ac.contractor) {
+    showToast('اختر التاريخ والمقاول أولاً', 'danger');
+    return;
+  }
+  const vals = Object.entries(ac.items);
+  const okCount = vals.filter(([,x]) => x.status === 'سليم').length;
+  const noteCount = vals.filter(([,x]) => x.status === 'ملاحظة').length;
+  const naCount = vals.filter(([,x]) => x.status === 'غير منطبق').length;
+  if (okCount + noteCount + naCount === 0) {
+    showToast('علّم بنداً واحداً على الأقل قبل الحفظ', 'danger');
+    return;
+  }
+
+  let created = 0;
+  const linkedObs = [];
+  DEFAULT_CHECKLIST_ITEMS.forEach(it => {
+    const rec = ac.items[it.num];
+    if (rec && rec.status === 'ملاحظة') {
+      if (!rec.obsId) {
+        const obsId = nextObsIdFormatted();
+        rec.obsId = obsId;
+        state.observations.unshift({
+          id: obsId,
+          date: ac.date,
+          location: ac.location || it.cat,
+          contractor: ac.contractor,
+          risk: rec.risk || 'Medium',
+          observation: `[${it.cat}] ${it.text}`,
+          correctiveAction: rec.action || '',
+          dueDate: rec.dueDate || '',
+          status: 'Open',
+          owner: rec.owner || '',
+          closedDate: '',
+          source: 'CHK'
+        });
+        created++;
+      }
+      linkedObs.push(rec.obsId);
+    }
+  });
+
+  state.checklistHistory.unshift({
+    id: 'CHK-' + Date.now(),
+    savedAt: new Date().toLocaleString('ar-EG'),
+    date: ac.date,
+    contractor: ac.contractor,
+    location: ac.location,
+    inspector: ac.inspector,
+    okCount, noteCount, naCount,
+    linkedObs,
+    snapshot: JSON.parse(JSON.stringify(ac.items))
+  });
+
+  saveState();
+  renderChecklist();
+  updateNavBadges();
+  showToast(created > 0
+    ? `تم حفظ الفحص وترحيل ${created} ملاحظة تلقائياً إلى السجل ✓`
+    : 'تم حفظ الفحص في السجل بنجاح ✓');
+}
+
+function renderChecklistHistory() {
+  const hist = state.checklistHistory;
+  document.getElementById('chkHistoryCount').textContent = `${hist.length} فحص محفوظ`;
+  const el = document.getElementById('chkHistoryWrap');
+  if (!hist.length) {
+    el.innerHTML = `<div class="empty-state" style="padding:20px;">لم يتم حفظ أي فحوصات بعد.</div>`;
+    return;
+  }
+  el.innerHTML = `<div class="table-wrap"><table>
+    <thead><tr>
+      <th>التاريخ</th><th>المقاول</th><th>المنطقة</th><th>القائم بالفحص</th>
+      <th>سليم</th><th>ملاحظة</th><th>غير منطبق</th><th>نسبة السلامة</th><th>الملاحظات المرحّلة</th><th class="no-print">إجراء</th>
+    </tr></thead>
+    <tbody>` + hist.map((h, i) => {
+      const pct = (h.okCount + h.noteCount) > 0 ? Math.round((h.okCount / (h.okCount + h.noteCount)) * 100) + '%' : '—';
+      return `<tr>
+        <td>${esc(h.date)}</td>
+        <td style="font-weight:700;">${esc(h.contractor)}</td>
+        <td>${esc(h.location || '—')}</td>
+        <td>${esc(h.inspector || '—')}</td>
+        <td><span class="badge badge-ok">${h.okCount}</span></td>
+        <td><span class="badge ${h.noteCount ? 'badge-danger' : 'badge-na'}">${h.noteCount}</span></td>
+        <td>${h.naCount}</td>
+        <td style="font-weight:800;">${pct}</td>
+        <td style="font-size:11.5px;">${h.linkedObs && h.linkedObs.length ? esc(h.linkedObs.join(', ')) : '—'}</td>
+        <td class="no-print">
+          <button class="btn btn-sm" onclick="loadHistoryChecklist(${i})">فتح</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteHistoryChecklist(${i})">حذف</button>
+        </td>
+      </tr>`;
+    }).join('') + `</tbody></table></div>`;
+}
+
+function loadHistoryChecklist(idx) {
+  const h = state.checklistHistory[idx];
+  if (!h) return;
+  state.activeChecklist = {
+    date: h.date, contractor: h.contractor, location: h.location, inspector: h.inspector,
+    items: JSON.parse(JSON.stringify(h.snapshot))
+  };
+  saveState();
+  renderChecklist();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  showToast('تم تحميل الفحص المحفوظ');
+}
+
+function deleteHistoryChecklist(idx) {
+  if (!confirm('حذف سجل الفحص هذا؟ (لن يتم حذف الملاحظات المرحّلة من Observations Log)')) return;
+  state.checklistHistory.splice(idx, 1);
+  saveState();
+  renderChecklistHistory();
+}
+
+/* =====================================================================
+   DAILY SITE REPORT
+   ===================================================================== */
+function toggleEquipCollapse(forceOpen) {
+  const body = document.getElementById('equipCollapseBody');
+  const icon = document.getElementById('equipCollapseIcon');
+  const open = forceOpen !== undefined ? forceOpen : !body.classList.contains('open');
+  body.classList.toggle('open', open);
+  icon.textContent = open ? '▲' : '▼';
+}
+
+function calcDailyPreview() {
+  const mp = document.getElementById('dManpower').value;
+  const sh = document.getElementById('dShiftHours').value;
+  document.getElementById('dManHoursPreview').textContent = (isNum(mp) && isNum(sh)) ? fmtInt(Number(mp) * Number(sh)) : '0';
+  const eqT = document.getElementById('dEqTotal').value;
+  const eqC = document.getElementById('dEqCert').value;
+  document.getElementById('dEqPctPreview').textContent = (isNum(eqT) && Number(eqT) > 0 && isNum(eqC))
+    ? Math.round((Number(eqC) / Number(eqT)) * 100) + '%' : '—';
+}
+
+function openDailyModal(editId = null, seed = null) {
+  populateSelectOptions();
+  document.getElementById('dEditId').value = editId || '';
+  document.getElementById('dailyModalTitle').textContent = editId ? 'تعديل تقرير يومي' : 'إضافة تقرير يومي لمقاول';
+  const r = editId ? state.dailyReports.find(x => x.id === editId) : seed;
+  document.getElementById('dDate').value = r ? (seed ? todayISO() : r.date) : todayISO();
+  document.getElementById('dContractor').value = r ? r.contractor : (state.contractors[0]?.name || '');
+  document.getElementById('dZone').value = r?.zone || '';
+  document.getElementById('dManpower').value = r?.manpower ?? '';
+  document.getElementById('dShiftHours').value = r?.shiftHours ?? 10;
+  document.getElementById('dScope').value = r?.scope || '';
+  document.getElementById('dRams').value = r?.ramsStatus || '';
+  document.getElementById('dEqTotal').value = r?.heavyEquipTotal ?? '';
+  document.getElementById('dEqCert').value = r?.heavyEquipCertified ?? '';
+  document.getElementById('dEqTagged').value = r?.heavyEquipTaggedOut ?? '';
+  document.getElementById('dCritLifts').value = r?.criticalLifts ?? '';
+  document.getElementById('dHaulRoads').value = r?.haulRoads || '';
+  document.getElementById('dPedestrian').value = r?.pedestrianSeg || '';
+  document.getElementById('dHousekeeping').value = r?.housekeeping || '';
+  document.getElementById('dInspections').value = r?.dailyInspections ?? '';
+  document.getElementById('dPtwIssued').value = r?.ptwIssued ?? '';
+  document.getElementById('dPtwCompliant').value = r?.ptwCompliant ?? '';
+  document.getElementById('dTbt').value = r?.tbt ?? '';
+  document.getElementById('dInductions').value = r?.inductions ?? '';
+  document.getElementById('dNearMiss').value = r?.nearMisses ?? '';
+  document.getElementById('dViolations').value = r?.violations ?? '';
+  document.getElementById('dRemarks').value = r?.remarks || '';
+  calcDailyPreview();
+  toggleEquipCollapse(!!(r && (r.heavyEquipTotal || r.haulRoads || r.pedestrianSeg || r.housekeeping)));
+  document.getElementById('dailyModal').classList.add('open');
+}
+
+function copyLastDaily() {
+  if (!state.dailyReports.length) {
+    showToast('لا توجد تقارير سابقة لنسخها', 'warn');
+    openDailyModal();
+    return;
+  }
+  openDailyModal(null, state.dailyReports[0]);
+  showToast('تم نسخ آخر سطر — عدّل الأرقام المتغيرة واحفظ');
+}
+
+function saveDailyEntry() {
+  const date = document.getElementById('dDate').value;
+  const contractor = document.getElementById('dContractor').value;
+  if (!date || !contractor) { showToast('التاريخ والمقاول حقول مطلوبة', 'danger'); return; }
+  const valNum = id => { const v = document.getElementById(id).value; return v === '' ? '' : Number(v); };
+  const rec = {
+    id: document.getElementById('dEditId').value || ('DSR-' + Date.now()),
+    date, contractor,
+    zone: document.getElementById('dZone').value.trim(),
+    manpower: valNum('dManpower'),
+    shiftHours: valNum('dShiftHours'),
+    scope: document.getElementById('dScope').value.trim(),
+    ramsStatus: document.getElementById('dRams').value,
+    heavyEquipTotal: valNum('dEqTotal'),
+    heavyEquipCertified: valNum('dEqCert'),
+    heavyEquipTaggedOut: valNum('dEqTagged'),
+    criticalLifts: valNum('dCritLifts'),
+    haulRoads: document.getElementById('dHaulRoads').value,
+    pedestrianSeg: document.getElementById('dPedestrian').value,
+    housekeeping: document.getElementById('dHousekeeping').value,
+    dailyInspections: valNum('dInspections'),
+    ptwIssued: valNum('dPtwIssued'),
+    ptwCompliant: valNum('dPtwCompliant'),
+    tbt: valNum('dTbt'),
+    inductions: valNum('dInductions'),
+    nearMisses: valNum('dNearMiss'),
+    violations: valNum('dViolations'),
+    remarks: document.getElementById('dRemarks').value.trim()
+  };
+  const editId = document.getElementById('dEditId').value;
+  if (editId) {
+    const idx = state.dailyReports.findIndex(x => x.id === editId);
+    if (idx !== -1) state.dailyReports[idx] = rec;
+  } else {
+    state.dailyReports.unshift(rec);
+  }
+  state.dailyReports.sort((a,b) => (b.date || '').localeCompare(a.date || ''));
+  saveState();
+  closeModal('dailyModal');
+  renderAll();
+  showToast(editId ? 'تم تحديث التقرير اليومي ✓' : 'تمت إضافة التقرير اليومي ✓');
+}
+
+function deleteDailyEntry(id) {
+  if (!confirm('هل تريد حذف هذا السطر من التقرير اليومي؟')) return;
+  state.dailyReports = state.dailyReports.filter(x => x.id !== id);
+  saveState();
+  renderAll();
+  showToast('تم الحذف');
+}
+
+function renderDailyTable() {
+  const q = (document.getElementById('dailySearch')?.value || '').trim().toLowerCase();
+  const fc = document.getElementById('dailyFilterContractor')?.value || '';
+  const fr = document.getElementById('dailyFilterRams')?.value || '';
+  const useP = document.getElementById('dailyUsePeriod')?.checked;
+
+  const list = state.dailyReports.filter(r => {
+    if (useP && !inPeriod(r.date)) return false;
+    if (fc && r.contractor !== fc) return false;
+    if (fr && r.ramsStatus !== fr) return false;
+    if (q) {
+      const hay = `${r.contractor} ${r.zone} ${r.scope} ${r.remarks} ${r.date}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const sumMp = list.reduce((s,r) => s + toNum(r.manpower), 0);
+  const sumMh = list.reduce((s,r) => s + toNum(r.manpower)*toNum(r.shiftHours), 0);
+  const sumPtwI = list.reduce((s,r) => s + toNum(r.ptwIssued), 0);
+  const sumPtwC = list.reduce((s,r) => s + toNum(r.ptwCompliant), 0);
+  const sumTbt = list.reduce((s,r) => s + toNum(r.tbt), 0);
+  const sumInd = list.reduce((s,r) => s + toNum(r.inductions), 0);
+  const sumNm = list.reduce((s,r) => s + toNum(r.nearMisses), 0);
+  const sumViol = list.reduce((s,r) => s + toNum(r.violations), 0);
+
+  document.getElementById('dailyStatsGrid').innerHTML = `
+    <div class="stat-tile teal"><div class="stat-label">إجمالي ساعات العمل (المعروض)</div><div class="stat-val">${fmtInt(sumMh)}</div></div>
+    <div class="stat-tile"><div class="stat-label">إجمالي العمالة (تراكمي)</div><div class="stat-val">${fmtInt(sumMp)}</div></div>
+    <div class="stat-tile"><div class="stat-label">تصاريح مطابقة / صادرة</div><div class="stat-val">${sumPtwC} / ${sumPtwI}</div></div>
+    <div class="stat-tile ${sumViol > 0 ? 'danger' : 'ok'}"><div class="stat-label">المخالفات / الحالات الوشيكة</div><div class="stat-val">${sumViol} / ${sumNm}</div></div>
+  `;
+
+  const tbody = document.getElementById('dailyTableBody');
+  const tfoot = document.getElementById('dailyTableFoot');
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="15" class="empty-state">لا توجد تقارير يومية مطابقة. اضغط «+ إضافة تقرير مقاول» للبدء.</td></tr>`;
+    tfoot.innerHTML = '';
+    return;
+  }
+
+  tbody.innerHTML = list.map(r => {
+    const mh = isNum(r.manpower) && isNum(r.shiftHours) ? Number(r.manpower) * Number(r.shiftHours) : '';
+    const eqPct = isNum(r.heavyEquipTotal) && Number(r.heavyEquipTotal) > 0 && isNum(r.heavyEquipCertified)
+      ? Math.round((Number(r.heavyEquipCertified)/Number(r.heavyEquipTotal))*100) + '%' : '—';
+    const ramsCls = r.ramsStatus === 'Compliant' ? 'badge-ok' : r.ramsStatus === 'Action Required' ? 'badge-warn' : r.ramsStatus === 'Work Stopped' ? 'badge-danger' : 'badge-na';
+    return `<tr>
+      <td style="white-space:nowrap;">${esc(r.date)}</td>
+      <td style="font-weight:700;">${esc(r.contractor)}</td>
+      <td class="num">${esc(r.manpower)}</td>
+      <td class="num">${esc(r.shiftHours)}</td>
+      <td class="num" style="font-weight:800; color:var(--brand-700);">${mh === '' ? '—' : fmtInt(mh)}</td>
+      <td>${esc(r.zone || '—')}</td>
+      <td>${r.ramsStatus ? `<span class="badge ${ramsCls}">${esc(r.ramsStatus)}</span>` : '—'}</td>
+      <td class="num">${isNum(r.heavyEquipTotal) ? `${r.heavyEquipCertified || 0}/${r.heavyEquipTotal}` : '—'}</td>
+      <td class="num">${eqPct}</td>
+      <td class="num">${isNum(r.ptwIssued) ? `${r.ptwCompliant || 0}/${r.ptwIssued}` : '—'}</td>
+      <td class="num">${esc(r.tbt)}</td>
+      <td class="num">${esc(r.inductions)}</td>
+      <td class="num">${esc(r.nearMisses)}</td>
+      <td class="num" style="${toNum(r.violations) > 0 ? 'color:var(--danger); font-weight:800;' : ''}">${esc(r.violations)}</td>
+      <td class="no-print" style="white-space:nowrap;">
+        <button class="btn btn-sm" onclick="openDailyModal('${esc(r.id)}')">تعديل</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteDailyEntry('${esc(r.id)}')">حذف</button>
+      </td>
+    </tr>`;
+  }).join('');
+
+  tfoot.innerHTML = `<tr>
+    <td colspan="2">الإجمالي (${list.length} سطر)</td>
+    <td class="num">${fmtInt(sumMp)}</td>
+    <td>—</td>
+    <td class="num">${fmtInt(sumMh)}</td>
+    <td colspan="4"></td>
+    <td class="num">${sumPtwC}/${sumPtwI}</td>
+    <td class="num">${sumTbt}</td>
+    <td class="num">${sumInd}</td>
+    <td class="num">${sumNm}</td>
+    <td class="num">${sumViol}</td>
+    <td class="no-print"></td>
+  </tr>`;
+}
+
+/* =====================================================================
+   OBSERVATIONS LOG
+   ===================================================================== */
+function setObsFilter(f) {
+  obsFilter = f;
+  document.querySelectorAll('#obsFilterPills .pill').forEach(p => p.classList.toggle('active', p.dataset.f === f));
+  renderObsTable();
+}
+
+function openObsModal(editId = null) {
+  populateSelectOptions();
+  document.getElementById('oEditId').value = editId || '';
+  document.getElementById('obsModalTitle').textContent = editId ? `تعديل ملاحظة (${editId})` : 'تسجيل ملاحظة جديدة';
+  const o = editId ? state.observations.find(x => x.id === editId) : null;
+  document.getElementById('oIdPreview').textContent = o ? o.id : ('OBS-' + String(state.nextObsSeq).padStart(3, '0'));
+  document.getElementById('oDate').value = o ? o.date : todayISO();
+  document.getElementById('oContractor').value = o ? o.contractor : (state.contractors[0]?.name || '');
+  document.getElementById('oLocation').value = o?.location || '';
+  document.getElementById('oRisk').value = o?.risk || 'Medium';
+  document.getElementById('oStatus').value = o?.status || 'Open';
+  document.getElementById('oDesc').value = o?.observation || '';
+  document.getElementById('oAction').value = o?.correctiveAction || '';
+  document.getElementById('oOwner').value = o?.owner || '';
+  document.getElementById('oDue').value = o?.dueDate || '';
+  document.getElementById('oClosed').value = o?.closedDate || '';
+  document.getElementById('obsModal').classList.add('open');
+}
+
+function onObsStatusChange() {
+  if (document.getElementById('oStatus').value === 'Closed' && !document.getElementById('oClosed').value) {
+    document.getElementById('oClosed').value = todayISO();
+  }
+}
+
+function saveObsEntry() {
+  const date = document.getElementById('oDate').value;
+  const contractor = document.getElementById('oContractor').value;
+  const desc = document.getElementById('oDesc').value.trim();
+  if (!date || !desc) { showToast('التاريخ ووصف الملاحظة حقول مطلوبة', 'danger'); return; }
+
+  const editId = document.getElementById('oEditId').value;
+  const status = document.getElementById('oStatus').value;
+  let closedDate = document.getElementById('oClosed').value;
+  if (status === 'Closed' && !closedDate) closedDate = todayISO();
+
+  const rec = {
+    id: editId || nextObsIdFormatted(),
+    date, contractor,
+    location: document.getElementById('oLocation').value.trim(),
+    risk: document.getElementById('oRisk').value,
+    observation: desc,
+    correctiveAction: document.getElementById('oAction').value.trim(),
+    dueDate: document.getElementById('oDue').value,
+    status,
+    owner: document.getElementById('oOwner').value.trim(),
+    closedDate,
+    source: editId ? (state.observations.find(x => x.id === editId)?.source || 'MANUAL') : 'MANUAL'
+  };
+
+  if (editId) {
+    const idx = state.observations.findIndex(x => x.id === editId);
+    if (idx !== -1) state.observations[idx] = rec;
+  } else {
+    state.observations.unshift(rec);
+  }
+  saveState();
+  closeModal('obsModal');
+  renderAll();
+  showToast(editId ? 'تم تحديث الملاحظة ✓' : `تم تسجيل الملاحظة ${rec.id} ✓`);
+}
+
+function quickCloseObs(id) {
+  const o = state.observations.find(x => x.id === id);
+  if (!o) return;
+  o.status = 'Closed';
+  o.closedDate = todayISO();
+  saveState();
+  renderAll();
+  showToast(`تم إغلاق ${id} بتاريخ اليوم ✓`);
+}
+
+function deleteObs(id) {
+  if (!confirm(`حذف الملاحظة ${id} نهائياً؟`)) return;
+  state.observations = state.observations.filter(x => x.id !== id);
+  saveState();
+  renderAll();
+  showToast('تم حذف الملاحظة');
+}
+
+function renderObsTable() {
+  const q = (document.getElementById('obsSearch')?.value || '').trim().toLowerCase();
+  const fc = document.getElementById('obsFilterContractor')?.value || '';
+  const useP = document.getElementById('obsUsePeriod')?.checked;
+
+  const list = state.observations.filter(o => {
+    if (useP && !inPeriod(o.date)) return false;
+    if (fc && o.contractor !== fc) return false;
+    if (obsFilter === 'overdue' && isObsOverdue(o) !== 'Yes') return false;
+    else if (obsFilter === 'high' && o.risk !== 'High') return false;
+    else if (['Open','In Progress','Closed'].includes(obsFilter) && o.status !== obsFilter) return false;
+    if (q) {
+      const hay = `${o.id} ${o.location} ${o.contractor} ${o.observation} ${o.correctiveAction} ${o.owner}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  document.getElementById('obsCountLabel').textContent = `${list.length} ملاحظة`;
+  const tbody = document.getElementById('obsTableBody');
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="13" class="empty-state">لا توجد ملاحظات مطابقة للعرض.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = list.map(o => {
+    const overdue = isObsOverdue(o);
+    const rCls = o.risk === 'High' ? 'badge-danger' : o.risk === 'Medium' ? 'badge-warn' : 'badge-ok';
+    const sCls = o.status === 'Closed' ? 'badge-ok' : o.status === 'In Progress' ? 'badge-warn' : 'badge-teal';
+    return `<tr>
+      <td style="white-space:nowrap; font-weight:800; color:var(--brand-700);">${esc(o.id)}${o.source === 'CHK' ? ' <span title="مرحّلة من الفحص السريع" class="badge badge-na" style="padding:1px 5px; font-size:10px;">فحص</span>' : ''}</td>
+      <td style="white-space:nowrap;">${esc(o.date)}</td>
+      <td>${esc(o.location || '—')}</td>
+      <td style="font-weight:700;">${esc(o.contractor)}</td>
+      <td><span class="badge ${rCls}">${esc(o.risk)}</span></td>
+      <td>${esc(o.observation)}</td>
+      <td>${esc(o.correctiveAction || '—')}</td>
+      <td style="white-space:nowrap;">${esc(o.dueDate || '—')}</td>
+      <td><span class="badge ${sCls}">${esc(o.status)}</span></td>
+      <td>${esc(o.owner || '—')}</td>
+      <td style="white-space:nowrap;">${esc(o.closedDate || '—')}</td>
+      <td>${overdue === 'Yes' ? '<span class="badge badge-danger">Yes</span>' : overdue === 'No' ? '<span class="badge badge-ok">No</span>' : '—'}</td>
+      <td class="no-print" style="white-space:nowrap;">
+        ${o.status !== 'Closed' ? `<button class="btn btn-sm btn-ok" onclick="quickCloseObs('${esc(o.id)}')">إغلاق</button>` : ''}
+        <button class="btn btn-sm" onclick="openObsModal('${esc(o.id)}')">تعديل</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteObs('${esc(o.id)}')">حذف</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+/* =====================================================================
+   CONTRACTORS & 100-POINT COMPLIANCE MATRIX
+   ===================================================================== */
+function renderContractors() {
+  const daily = state.dailyReports.filter(r => inPeriod(r.date));
+  const obs = state.observations.filter(o => inPeriod(o.date));
+
+  document.getElementById('contractorsTableBody').innerHTML = state.contractors.map((c, idx) => {
+    const mh = daily.filter(r => r.contractor === c.name).reduce((s, r) => s + toNum(r.manpower)*toNum(r.shiftHours), 0);
+    const viol = daily.filter(r => r.contractor === c.name).reduce((s, r) => s + toNum(r.violations), 0);
+    const obsCnt = obs.filter(o => o.contractor === c.name).length;
+    const score = getContractorScore(c);
+    const risk = getContractorRisk(c);
+    const rCls = risk === 'High' ? 'badge-danger' : risk === 'Medium' ? 'badge-warn' : risk === 'Low' ? 'badge-ok' : 'badge-na';
+    return `<tr>
+      <td style="font-weight:800; white-space:nowrap;">${esc(c.name)}</td>
+      <td><input type="text" class="manual-input" value="${esc(c.scope)}" oninput="updateContractorField(${idx}, 'scope', this.value)" placeholder="نطاق العمل" /></td>
+      <td class="num" style="font-weight:700;">${fmtInt(mh)}</td>
+      <td><input type="number" min="0" class="td-input manual-input" value="${esc(c.ltis)}" oninput="updateContractorField(${idx}, 'ltis', this.value)" placeholder="0" /></td>
+      <td class="num">${viol}</td>
+      <td class="num">${obsCnt}</td>
+      <td class="num" id="conScore-${idx}" style="font-weight:800;">${score === null ? '—' : score + '%'}</td>
+      <td id="conRisk-${idx}"><span class="badge ${rCls}">${risk}</span></td>
+      <td><input type="text" class="manual-input" value="${esc(c.recommendations)}" oninput="updateContractorField(${idx}, 'recommendations', this.value)" placeholder="التوصيات..." /></td>
+    </tr>`;
+  }).join('');
+
+  // Scoring Matrix
+  document.getElementById('scoringHead').innerHTML = `<tr><th style="min-width:240px;">المعيار (من 20)</th>` +
+    state.contractors.map(c => `<th style="text-align:center;">${esc(c.name)}</th>`).join('') + `</tr>`;
+
+  document.getElementById('scoringBody').innerHTML = state.criteria.map((crit, ci) => `<tr>
+    <td style="font-weight:700;">${esc(crit)}</td>` +
+    state.contractors.map((c, idx) => {
+      const v = (c.scores && c.scores[ci] !== undefined) ? c.scores[ci] : '';
+      return `<td style="text-align:center;"><input type="number" min="0" max="20" class="td-input manual-input" value="${esc(v)}" oninput="updateContractorScore(${idx}, ${ci}, this.value)" placeholder="/20" /></td>`;
+    }).join('') + `</tr>`).join('');
+
+  updateScoringFooter();
+}
+
+function updateScoringFooter() {
+  document.getElementById('scoringFoot').innerHTML = `<tr><td>الإجمالي من 100 | Total / 100</td>` +
+    state.contractors.map(c => {
+      const sc = c.scores || [];
+      const any = sc.some(v => isNum(v));
+      const full = getContractorScore(c);
+      const sum = sc.reduce((a,b) => a + (isNum(b) ? Number(b) : 0), 0);
+      return `<td style="text-align:center;">${full !== null ? `<span class="badge ${full >= 90 ? 'badge-ok' : full >= 75 ? 'badge-warn' : 'badge-danger'}">${full} / 100</span>` : (any ? `<span style="color:var(--text-muted);">${sum} (ناقص)</span>` : '—')}</td>`;
+    }).join('') + `</tr>`;
+}
+
+function updateContractorField(idx, k, v) {
+  state.contractors[idx][k] = k === 'ltis' ? (v === '' ? '' : Number(v)) : v;
+  saveDebounced();
+}
+
+function updateContractorScore(cIdx, critIdx, v) {
+  if (!state.contractors[cIdx].scores) state.contractors[cIdx].scores = ['', '', '', '', ''];
+  if (v === '') {
+    state.contractors[cIdx].scores[critIdx] = '';
+  } else {
+    const n = Math.max(0, Math.min(20, Number(v)));
+    state.contractors[cIdx].scores[critIdx] = n;
+  }
+  saveDebounced();
+  const c = state.contractors[cIdx];
+  const score = getContractorScore(c);
+  const risk = getContractorRisk(c);
+  const rCls = risk === 'High' ? 'badge-danger' : risk === 'Medium' ? 'badge-warn' : risk === 'Low' ? 'badge-ok' : 'badge-na';
+  const scEl = document.getElementById(`conScore-${cIdx}`);
+  const rkEl = document.getElementById(`conRisk-${cIdx}`);
+  if (scEl) scEl.textContent = score === null ? '—' : score + '%';
+  if (rkEl) rkEl.innerHTML = `<span class="badge ${rCls}">${risk}</span>`;
+  updateScoringFooter();
+}
+
+function addContractorPrompt() {
+  const name = prompt('أدخل اسم المقاول الجديد:');
+  if (!name || !name.trim()) return;
+  const trimmed = name.trim();
+  if (state.contractors.some(c => c.name === trimmed)) {
+    showToast('هذا المقاول موجود بالفعل', 'danger');
+    return;
+  }
+  state.contractors.push({ name: trimmed, scope: '', ltis: '', recommendations: '', scores: ['', '', '', '', ''] });
+  saveState();
+  renderAll();
+  showToast(`تمت إضافة المقاول: ${trimmed}`);
+}
+
+function renameContractor(idx) {
+  const oldName = state.contractors[idx].name;
+  const newName = prompt('تعديل اسم المقاول (سيتم التحديث في كل السجلات تلقائياً):', oldName);
+  if (!newName || !newName.trim() || newName.trim() === oldName) return;
+  const n = newName.trim();
+  if (state.contractors.some((c, i) => i !== idx && c.name === n)) {
+    showToast('الاسم مستخدم لمقاول آخر', 'danger'); return;
+  }
+  state.contractors[idx].name = n;
+  state.dailyReports.forEach(r => { if (r.contractor === oldName) r.contractor = n; });
+  state.observations.forEach(o => { if (o.contractor === oldName) o.contractor = n; });
+  state.checklistHistory.forEach(h => { if (h.contractor === oldName) h.contractor = n; });
+  if (state.activeChecklist.contractor === oldName) state.activeChecklist.contractor = n;
+  saveState();
+  renderAll();
+  showToast('تم تحديث اسم المقاول في جميع السجلات ✓');
+}
+
+function removeContractor(idx) {
+  const c = state.contractors[idx];
+  if (state.contractors.length <= 1) { showToast('يجب أن يبقى مقاول واحد على الأقل', 'danger'); return; }
+  if (!confirm(`حذف المقاول «${c.name}» من القائمة؟`)) return;
+  state.contractors.splice(idx, 1);
+  saveState();
+  renderAll();
+  showToast('تم حذف المقاول من القائمة');
+}
+
+/* =====================================================================
+   SETTINGS & LISTS
+   ===================================================================== */
+function renderSettings() {
+  document.getElementById('manageContractorsList').innerHTML = state.contractors.map((c, i) => `
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 11px; background:var(--surface-2); border:1px solid var(--border); border-radius:8px;">
+      <span style="font-weight:700;">${esc(c.name)}</span>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-sm" onclick="renameContractor(${i})">تعديل الاسم</button>
+        <button class="btn btn-sm btn-danger" onclick="removeContractor(${i})">حذف</button>
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('manageCriteriaList').innerHTML = state.criteria.map((cr, i) => `
+    <label class="field">معيار ${i + 1} (من 20)
+      <input type="text" value="${esc(cr)}" onchange="updateCriteriaName(${i}, this.value)" />
+    </label>
+  `).join('');
+
+  const listLabels = [
+    ['risk', 'درجة الخطورة (Risk)'],
+    ['status', 'حالة الملاحظة (Status)'],
+    ['rams', 'حالة RAMS'],
+    ['haulRoads', 'طرق النقل (Haul Roads)'],
+    ['pedestrian', 'فصل المشاة (Pedestrian)'],
+    ['housekeeping', 'النظافة (Housekeeping)']
+  ];
+  document.getElementById('manageListsWrap').innerHTML = listLabels.map(([key, label]) => `
+    <label class="field">${esc(label)}
+      <textarea rows="4" onchange="updateDropdownList('${key}', this.value)">${esc((state.lists[key] || []).join('\n'))}</textarea>
+    </label>
+  `).join('');
+}
+
+function updateCriteriaName(i, v) {
+  if (v.trim()) state.criteria[i] = v.trim();
+  saveState();
+  showToast('تم تحديث اسم المعيار');
+}
+
+function updateDropdownList(key, txt) {
+  const arr = txt.split('\n').map(s => s.trim()).filter(Boolean);
+  if (arr.length === 0) return;
+  state.lists[key] = arr;
+  saveState();
+  populateSelectOptions();
+  showToast('تم تحديث القائمة المنسدلة');
+}
+
+/* =====================================================================
+   BACKUP, RESTORE, DEMO DATA, RESET
+   ===================================================================== */
+function exportJsonBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8' });
+  triggerDownload(blob, `HSE-Backup-${todayISO()}.json`);
+  showToast('تم حفظ النسخة الاحتياطية (JSON) ✓');
+}
+
+function importJsonBackup(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (!parsed.contractors || !parsed.observations) throw new Error('invalid');
+      state = Object.assign(makeDefaultState(), parsed);
+      saveState();
+      applyTheme();
+      renderAll();
+      showToast('تمت استعادة النسخة الاحتياطية بنجاح ✓');
+    } catch {
+      showToast('ملف النسخة الاحتياطية غير صالح', 'danger');
+    }
+    ev.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+function clearAllData() {
+  if (!confirm('تحذير: سيتم مسح جميع التقارير اليومية والملاحظات والفحوصات والتقييمات. هل أنت متأكد؟')) return;
+  const theme = state.theme;
+  state = makeDefaultState();
+  state.theme = theme;
+  saveState();
+  renderAll();
+  showToast('تم مسح البيانات والبدء بقالب نظيف');
+}
+
+function loadSampleData() {
+  if (!confirm('سيتم إضافة بيانات تجريبية لتجربة كل شاشات البرنامج والرسوم البيانية. متابعة؟')) return;
+  const t = todayISO();
+  const dMinus = n => {
+    const d = new Date(); d.setDate(d.getDate() - n);
+    const tz = d.getTimezoneOffset() * 60000;
+    return new Date(d.getTime() - tz).toISOString().slice(0, 10);
+  };
+  state.meta = { project: 'مشروع أبراج العاصمة (تجريبي)', client: 'شركة التطوير العمراني', docRef: 'HSE-RPT-12', revision: 'Rev 01', fromDate: '', toDate: '' };
+  state.manual = { lti: 0, mtc: 0, fac: 1, inspectionsPlanned: 15, majorFound: 4, minorFound: 9, majorLogged: 4 };
+  state.dailyReports = [
+    { id: 'DSR-1', date: t, contractor: 'شركة الحازق', manpower: 45, shiftHours: 10, zone: 'قطاع A', scope: 'أعمال خرسانة', ramsStatus: 'Compliant', heavyEquipTotal: 4, heavyEquipCertified: 4, heavyEquipTaggedOut: 0, criticalLifts: 1, haulRoads: 'Good / Safe', pedestrianSeg: 'Yes', housekeeping: 'Good', dailyInspections: 3, ptwIssued: 6, ptwCompliant: 6, tbt: 2, inductions: 5, nearMisses: 1, violations: 0, remarks: 'التزام ممتاز بالتصاريح' },
+    { id: 'DSR-2', date: t, contractor: 'شركة سمارت', manpower: 32, shiftHours: 10, zone: 'قطاع B', scope: 'سقالات وواجهات', ramsStatus: 'Action Required', heavyEquipTotal: 2, heavyEquipCertified: 1, heavyEquipTaggedOut: 1, criticalLifts: 0, haulRoads: 'Needs Maintenance', pedestrianSeg: 'Partial', housekeeping: 'Needs Improvement', dailyInspections: 2, ptwIssued: 4, ptwCompliant: 3, tbt: 1, inductions: 2, nearMisses: 2, violations: 2, remarks: 'نقص حواجز حماية في الدور الثالث' },
+    { id: 'DSR-3', date: dMinus(1), contractor: 'MCC', manpower: 28, shiftHours: 10, zone: 'قطاع C', scope: 'أعمال حفر وكهرباء', ramsStatus: 'Compliant', heavyEquipTotal: 3, heavyEquipCertified: 3, heavyEquipTaggedOut: 0, criticalLifts: 0, haulRoads: 'Good / Safe', pedestrianSeg: 'Yes', housekeeping: 'Good', dailyInspections: 3, ptwIssued: 5, ptwCompliant: 5, tbt: 1, inductions: 4, nearMisses: 1, violations: 0, remarks: '' },
+    { id: 'DSR-4', date: dMinus(2), contractor: 'داود', manpower: 22, shiftHours: 10, zone: 'قطاع D', scope: 'تشطيبات', ramsStatus: 'Compliant', heavyEquipTotal: 1, heavyEquipCertified: 1, heavyEquipTaggedOut: 0, criticalLifts: 0, haulRoads: 'Good / Safe', pedestrianSeg: 'Yes', housekeeping: 'Good', dailyInspections: 2, ptwIssued: 3, ptwCompliant: 3, tbt: 1, inductions: 1, nearMisses: 1, violations: 1, remarks: '' }
+  ];
+  state.observations = [
+    { id: 'OBS-001', date: dMinus(4), location: 'قطاع B - الدور الثالث', contractor: 'شركة سمارت', risk: 'High', observation: 'عدم تركيب حواجز حماية كاملة على الحافة الشرقية', correctiveAction: 'إيقاف العمل لحين تركيب الدرابزين بالكامل', dueDate: dMinus(1), status: 'Open', owner: 'م. أحمد علي', closedDate: '', source: 'CHK' },
+    { id: 'OBS-002', date: dMinus(3), location: 'قطاع A - المخزن', contractor: 'شركة الحازق', risk: 'Low', observation: 'تخزين مواسير بدون فواصل تثبيت', correctiveAction: 'إعادة تنظيم وتأمين الرص', dueDate: dMinus(1), status: 'Closed', owner: 'م. محمود سعيد', closedDate: dMinus(1), source: 'MANUAL' },
+    { id: 'OBS-003', date: dMinus(2), location: 'قطاع C - لوحة كهرباء 2', contractor: 'MCC', risk: 'Medium', observation: 'باب لوحة الكهرباء غير مغلق بمفتاح', correctiveAction: 'قفل اللوحة ووضع علامة تحذير', dueDate: dMinus(-2), status: 'In Progress', owner: 'م. طارق حسن', closedDate: '', source: 'MANUAL' },
+    { id: 'OBS-004', date: dMinus(5), location: 'قطاع D - الممر الرئيسي', contractor: 'داود', risk: 'Medium', observation: 'تراكم مخلفات خشبية تعيق مرور المشاة', correctiveAction: 'إزالة المخلفات فوراً', dueDate: dMinus(3), status: 'Closed', owner: 'أ. كريم ناصر', closedDate: dMinus(3), source: 'CHK' }
+  ];
+  state.nextObsSeq = 5;
+  state.contractors[0].scope = 'أعمال خرسانية'; state.contractors[0].scores = [19, 18, 19, 18, 19];
+  state.contractors[1].scope = 'سقالات وواجهات'; state.contractors[1].scores = [15, 13, 14, 15, 15];
+  state.contractors[2].scope = 'حفر وكهرباء'; state.contractors[2].scores = [18, 17, 18, 17, 18];
+  state.contractors[4].scope = 'تشطيبات'; state.contractors[4].scores = [17, 16, 17, 16, 16];
+  saveState();
+  renderAll();
+  showToast('تم تحميل البيانات التجريبية بنجاح ✓');
+}
+
+/* =====================================================================
+   CSV EXPORT
+   ===================================================================== */
+function csvCell(v) {
+  const s = String(v ?? '').replace(/"/g, '""');
+  return `"${s}"`;
+}
+function triggerDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 150);
+}
+
+function exportCsv(kind) {
+  let rows = [];
+  let filename = '';
+  if (kind === 'daily') {
+    filename = `Daily_Site_Report_${todayISO()}.csv`;
+    rows.push(['التاريخ','المقاول','العمالة','ساعات الوردية','ساعات العمل','المنطقة','النطاق','RAMS','إجمالي المعدات','مفحوصة','موقوفة','رفعات حرجة','طرق النقل','فصل المشاة','النظافة','تفتيشات','تصاريح صادرة','تصاريح مطابقة','TBT','تأهيل','حالات وشيكة','مخالفات','ملاحظات','نسبة فحص المعدات']);
+    state.dailyReports.forEach(r => {
+      const mh = isNum(r.manpower) && isNum(r.shiftHours) ? Number(r.manpower)*Number(r.shiftHours) : '';
+      const pct = isNum(r.heavyEquipTotal) && Number(r.heavyEquipTotal)>0 && isNum(r.heavyEquipCertified) ? Math.round((r.heavyEquipCertified/r.heavyEquipTotal)*100)+'%' : '—';
+      rows.push([r.date,r.contractor,r.manpower,r.shiftHours,mh,r.zone,r.scope,r.ramsStatus,r.heavyEquipTotal,r.heavyEquipCertified,r.heavyEquipTaggedOut,r.criticalLifts,r.haulRoads,r.pedestrianSeg,r.housekeeping,r.dailyInspections,r.ptwIssued,r.ptwCompliant,r.tbt,r.inductions,r.nearMisses,r.violations,r.remarks,pct]);
+    });
+  } else {
+    filename = `Observations_Log_${todayISO()}.csv`;
+    rows.push(['رقم الملاحظة','التاريخ','الموقع','المقاول','درجة الخطورة','الوصف','الإجراء التصحيحي','الاستحقاق','الحالة','المسؤول','الإغلاق','متأخر']);
+    state.observations.forEach(o => {
+      rows.push([o.id,o.date,o.location,o.contractor,o.risk,o.observation,o.correctiveAction,o.dueDate,o.status,o.owner,o.closedDate,isObsOverdue(o)]);
+    });
+  }
+  const csv = '\uFEFF' + rows.map(r => r.map(csvCell).join(',')).join('\r\n');
+  triggerDownload(new Blob([csv], { type: 'text/csv;charset=utf-8' }), filename);
+  showToast('تم تصدير ملف CSV ✓');
+}
+
+/* =====================================================================
+   ZERO-DEPENDENCY PURE-JS MULTI-SHEET .XLSX EXPORTER (ZIP STORE)
+   Produces a real Excel 2007+ .xlsx workbook with RTL Arabic sheets!
+   ===================================================================== */
+const CRC32_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+    t[i] = c >>> 0;
+  }
+  return t;
+})();
+
+function crc32(bytes) {
+  let c = 0xffffffff;
+  for (let i = 0; i < bytes.length; i++) c = CRC32_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+function buildZipStore(files) {
+  const enc = new TextEncoder();
+  const locals = [];
+  const centrals = [];
+  let offset = 0;
+
+  files.forEach(f => {
+    const nameBytes = enc.encode(f.name);
+    const data = typeof f.content === 'string' ? enc.encode(f.content) : f.content;
+    const crc = crc32(data);
+
+    const lh = new Uint8Array(30 + nameBytes.length);
+    const lhv = new DataView(lh.buffer);
+    lhv.setUint32(0, 0x04034b50, true);
+    lhv.setUint16(4, 20, true);
+    lhv.setUint16(6, 0x0800, true); // UTF-8 flag
+    lhv.setUint16(8, 0, true);      // STORE
+    lhv.setUint16(10, 0, true);
+    lhv.setUint16(12, 0x5421, true);
+    lhv.setUint32(14, crc, true);
+    lhv.setUint32(18, data.length, true);
+    lhv.setUint32(22, data.length, true);
+    lhv.setUint16(26, nameBytes.length, true);
+    lhv.setUint16(28, 0, true);
+    lh.set(nameBytes, 30);
+    locals.push(lh, data);
+
+    const ch = new Uint8Array(46 + nameBytes.length);
+    const chv = new DataView(ch.buffer);
+    chv.setUint32(0, 0x02014b50, true);
+    chv.setUint16(4, 20, true);
+    chv.setUint16(6, 20, true);
+    chv.setUint16(8, 0x0800, true);
+    chv.setUint16(10, 0, true);
+    chv.setUint16(12, 0, true);
+    chv.setUint16(14, 0x5421, true);
+    chv.setUint32(16, crc, true);
+    chv.setUint32(20, data.length, true);
+    chv.setUint32(24, data.length, true);
+    chv.setUint16(28, nameBytes.length, true);
+    chv.setUint16(30, 0, true);
+    chv.setUint16(32, 0, true);
+    chv.setUint16(34, 0, true);
+    chv.setUint16(36, 0, true);
+    chv.setUint32(38, 0, true);
+    chv.setUint32(42, offset, true);
+    ch.set(nameBytes, 46);
+    centrals.push(ch);
+
+    offset += lh.length + data.length;
+  });
+
+  const cdSize = centrals.reduce((s, a) => s + a.length, 0);
+  const eocd = new Uint8Array(22);
+  const eocdv = new DataView(eocd.buffer);
+  eocdv.setUint32(0, 0x06054b50, true);
+  eocdv.setUint16(4, 0, true);
+  eocdv.setUint16(6, 0, true);
+  eocdv.setUint16(8, files.length, true);
+  eocdv.setUint16(10, files.length, true);
+  eocdv.setUint32(12, cdSize, true);
+  eocdv.setUint32(16, offset, true);
+  eocdv.setUint16(20, 0, true);
+
+  return new Blob([...locals, ...centrals, eocd], {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+  });
+}
+
+function xmlEsc(v) {
+  return String(v ?? '').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '')
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function colLetter(idx) {
+  let s = '';
+  let n = idx + 1;
+  while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); }
+  return s;
+}
+
+function makeSheetXml(rows, colWidths = []) {
+  // Style IDs: 0=normal, 1=title(teal dark), 2=header(teal), 3=bold/total, 4=ok, 5=danger, 6=warn
+  const colsXml = colWidths.length
+    ? '<cols>' + colWidths.map((w, i) => `<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('') + '</cols>'
+    : '';
+  const body = rows.map((rowObj, rIdx) => {
+    const cells = Array.isArray(rowObj) ? rowObj : rowObj.cells;
+    const styleId = Array.isArray(rowObj) ? 0 : (rowObj.style || 0);
+    const rNum = rIdx + 1;
+    const cXml = cells.map((cell, cIdx) => {
+      const ref = colLetter(cIdx) + rNum;
+      const isObj = cell && typeof cell === 'object' && !Array.isArray(cell);
+      const val = isObj ? cell.v : cell;
+      const s = isObj ? (cell.s ?? styleId) : styleId;
+      if (val === '' || val === null || val === undefined) {
+        return `<c r="${ref}" s="${s}"/>`;
+      }
+      if (typeof val === 'number' && !isNaN(val)) {
+        return `<c r="${ref}" s="${s}"><v>${val}</v></c>`;
+      }
+      return `<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${xmlEsc(val)}</t></is></c>`;
+    }).join('');
+    return `<row r="${rNum}">${cXml}</row>`;
+  }).join('');
+
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <sheetViews><sheetView rightToLeft="1" workbookViewId="0"/></sheetViews>
+  ${colsXml}
+  <sheetData>${body}</sheetData>
+</worksheet>`;
+}
+
+function exportToExcel() {
+  const dailyAll = state.dailyReports;
+  const dailyP = dailyAll.filter(r => r.contractor && inPeriod(r.date));
+  const obsP = state.observations.filter(o => inPeriod(o.date));
+
+  const totalMh = dailyP.reduce((s,r) => s + toNum(r.manpower)*toNum(r.shiftHours), 0);
+  const totalNm = dailyP.reduce((s,r) => s + toNum(r.nearMisses), 0);
+  const ptwI = dailyP.reduce((s,r) => s + toNum(r.ptwIssued), 0);
+  const ptwC = dailyP.reduce((s,r) => s + toNum(r.ptwCompliant), 0);
+  const totalTbt = dailyP.reduce((s,r) => s + toNum(r.tbt), 0);
+  const totalInd = dailyP.reduce((s,r) => s + toNum(r.inductions), 0);
+  const totalInsp = dailyP.reduce((s,r) => s + toNum(r.dailyInspections), 0);
+  const obsClosed = obsP.filter(o => o.status === 'Closed').length;
+  const obsOpen = obsP.length - obsClosed;
+  const obsOver = obsP.filter(o => isObsOverdue(o) === 'Yes').length;
+
+  // Sheet 1: Dashboard
+  const dashRows = [
+    { style: 1, cells: ['لوحة مؤشرات السلامة | HSE DASHBOARD','','','','',''] },
+    ['اسم المشروع', state.meta.project || '', 'العميل / الاستشاري', state.meta.client || '', 'كود الوثيقة', state.meta.docRef || ''],
+    ['المراجعة', state.meta.revision || '', 'من تاريخ', state.meta.fromDate || 'الكل', 'إلى تاريخ', state.meta.toDate || 'الكل'],
+    [''],
+    { style: 2, cells: ['المؤشر | Indicator','الوحدة','المستهدف','الفعلي','الاتجاه','الحالة'] },
+    ['إجمالي ساعات العمل | Total Man-Hours', 'hour', '—', totalMh || '—', '—', '—'],
+    ['إصابات مضيعة للوقت | LTI', 'case', state.kpiTargets.lti, state.manual.lti === '' ? '—' : state.manual.lti, 'Lower is better', kpiStatus('Lower is better', state.kpiTargets.lti, state.manual.lti).label],
+    ['إصابات علاج طبي | MTC', 'case', state.kpiTargets.mtc, state.manual.mtc === '' ? '—' : state.manual.mtc, 'Lower is better', kpiStatus('Lower is better', state.kpiTargets.mtc, state.manual.mtc).label],
+    ['إسعافات أولية | FAC', 'case', state.kpiTargets.fac === '' ? '—' : state.kpiTargets.fac, state.manual.fac === '' ? '—' : state.manual.fac, 'Lower is better', kpiStatus('Lower is better', state.kpiTargets.fac, state.manual.fac).label],
+    ['حالات وشيكة | Near Miss Reports', 'report', state.kpiTargets.nearMiss, totalNm, 'Higher is better', kpiStatus('Higher is better', state.kpiTargets.nearMiss, dailyP.length ? totalNm : '').label],
+    ['الالتزام بتصاريح العمل | PTW %', '%', state.kpiTargets.ptw + '%', ptwI > 0 ? Math.round((ptwC/ptwI)*100) + '%' : '—', 'Higher is better', kpiStatus('Higher is better', state.kpiTargets.ptw, ptwI > 0 ? (ptwC/ptwI)*100 : '').label],
+    ['توعية السلامة | Toolbox Talks (TBT)', 'session', state.kpiTargets.tbt === '' ? '—' : state.kpiTargets.tbt, totalTbt, 'Higher is better', '—'],
+    ['تأهيل وتدريب | Inductions', 'person', state.kpiTargets.inductions === '' ? '—' : state.kpiTargets.inductions, totalInd, 'Higher is better', '—'],
+    ['التفتيشات المنفذة | Inspections', 'no.', state.manual.inspectionsPlanned === '' ? '—' : state.manual.inspectionsPlanned, totalInsp, 'Higher is better', kpiStatus('Higher is better', state.manual.inspectionsPlanned, dailyP.length ? totalInsp : '').label],
+    ['الملاحظات المفتوحة | Open Obs.', 'no.', state.kpiTargets.openObs, obsOpen, 'Lower is better', kpiStatus('Lower is better', state.kpiTargets.openObs, obsP.length ? obsOpen : '').label],
+    ['نسبة إغلاق الملاحظات | Closure Rate', '%', state.kpiTargets.closureRate + '%', obsP.length ? Math.round((obsClosed/obsP.length)*100) + '%' : '—', 'Higher is better', kpiStatus('Higher is better', state.kpiTargets.closureRate, obsP.length ? (obsClosed/obsP.length)*100 : '').label],
+    [''],
+    { style: 2, cells: ['ملخص الملاحظات (الفترة)', 'القيمة'] },
+    ['إجمالي الملاحظات', obsP.length],
+    ['مغلقة | Closed', obsClosed],
+    ['مفتوحة | Open', obsOpen],
+    ['متأخرة | Overdue', obsOver],
+    ['مفتوحة عالية الخطورة', obsP.filter(o => o.risk==='High' && o.status!=='Closed').length]
+  ];
+
+  // Sheet 2: Quick Checklist
+  const ac = state.activeChecklist;
+  const chkRows = [
+    { style: 1, cells: ['قائمة الفحص السريع | QUICK SITE CHECKLIST (35)','','','','','','',''] },
+    ['التاريخ', ac.date, 'المقاول', ac.contractor, 'المنطقة', ac.location || '', 'القائم بالفحص', ac.inspector || ''],
+    [''],
+    { style: 2, cells: ['#','الفئة','بند الفحص','الحالة','الخطورة','ملاحظة / إجراء تصحيحي','المسؤول','الاستحقاق','رقمها في السجل'] },
+    ...DEFAULT_CHECKLIST_ITEMS.map(it => {
+      const r = ac.items[it.num] || {};
+      return [it.num, it.cat, it.text, r.status || '', r.status==='ملاحظة' ? (r.risk||'') : '', r.action || '', r.owner || '', r.dueDate || '', r.obsId || ''];
+    })
+  ];
+
+  // Sheet 3: Daily Site Report
+  const dsrRows = [
+    { style: 1, cells: ['التقرير اليومي للموقع | DAILY SITE REPORT'] },
+    { style: 2, cells: ['التاريخ','المقاول','العمالة','ساعات الوردية','ساعات العمل','المنطقة','الأعمال الجارية','حالة RAMS','إجمالي المعدات','مفحوصة ومعتمدة','موقوفة/معيبة','رفعات حرجة','طرق النقل','فصل المشاة','النظافة','تفتيشات يومية','تصاريح صادرة','تصاريح مطابقة','جلسات TBT','تأهيل/تدريب','حالات وشيكة','مخالفات','ملاحظات مسؤول السلامة','نسبة فحص المعدات'] },
+    ...dailyAll.map(r => {
+      const mh = isNum(r.manpower)&&isNum(r.shiftHours) ? Number(r.manpower)*Number(r.shiftHours) : '';
+      const pct = isNum(r.heavyEquipTotal)&&Number(r.heavyEquipTotal)>0&&isNum(r.heavyEquipCertified) ? Math.round((r.heavyEquipCertified/r.heavyEquipTotal)*100)+'%' : '—';
+      return [r.date,r.contractor,r.manpower===''?'':Number(r.manpower),r.shiftHours===''?'':Number(r.shiftHours),mh,r.zone,r.scope,r.ramsStatus,r.heavyEquipTotal===''?'':Number(r.heavyEquipTotal),r.heavyEquipCertified===''?'':Number(r.heavyEquipCertified),r.heavyEquipTaggedOut===''?'':Number(r.heavyEquipTaggedOut),r.criticalLifts===''?'':Number(r.criticalLifts),r.haulRoads,r.pedestrianSeg,r.housekeeping,r.dailyInspections===''?'':Number(r.dailyInspections),r.ptwIssued===''?'':Number(r.ptwIssued),r.ptwCompliant===''?'':Number(r.ptwCompliant),r.tbt===''?'':Number(r.tbt),r.inductions===''?'':Number(r.inductions),r.nearMisses===''?'':Number(r.nearMisses),r.violations===''?'':Number(r.violations),r.remarks,pct];
+    })
+  ];
+
+  // Sheet 4: Observations Log
+  const obsRows = [
+    { style: 1, cells: ['سجل الملاحظات | OBSERVATIONS LOG'] },
+    { style: 2, cells: ['رقم الملاحظة','التاريخ','الموقع / القطاع','المقاول','درجة الخطورة','وصف الملاحظة','الإجراء التصحيحي المطلوب','الاستحقاق','الحالة','المسؤول','الإغلاق','متأخر'] },
+    ...state.observations.map(o => [o.id,o.date,o.location,o.contractor,o.risk,o.observation,o.correctiveAction,o.dueDate,o.status,o.owner,o.closedDate,isObsOverdue(o)])
+  ];
+
+  // Sheet 5: Contractors
+  const conRows = [
+    { style: 1, cells: ['أداء المقاولين | CONTRACTOR HSE PERFORMANCE'] },
+    { style: 2, cells: ['المقاول','نطاق العمل','ساعات العمل','LTIs','مخالفات HSE','الملاحظات','نسبة الالتزام','الخطورة','التوصيات'] },
+    ...state.contractors.map(c => {
+      const mh = dailyP.filter(r => r.contractor===c.name).reduce((s,r)=>s+toNum(r.manpower)*toNum(r.shiftHours),0);
+      const viol = dailyP.filter(r => r.contractor===c.name).reduce((s,r)=>s+toNum(r.violations),0);
+      const obsCnt = obsP.filter(o => o.contractor===c.name).length;
+      const sc = getContractorScore(c);
+      return [c.name,c.scope,mh,c.ltis===''?'':Number(c.ltis),viol,obsCnt,sc===null?'—':sc+'%',getContractorRisk(c),c.recommendations];
+    }),
+    [''],
+    { style: 2, cells: ['المعيار (من 20)', ...state.contractors.map(c => c.name)] },
+    ...state.criteria.map((cr, ci) => [cr, ...state.contractors.map(c => isNum(c.scores?.[ci]) ? Number(c.scores[ci]) : '')]),
+    { style: 3, cells: ['الإجمالي من 100', ...state.contractors.map(c => getContractorScore(c) ?? '—')] }
+  ];
+
+  // Sheet 6: Lists
+  const maxListLen = Math.max(
+    state.lists.risk.length, state.lists.status.length, state.lists.rams.length,
+    state.lists.haulRoads.length, state.lists.pedestrian.length, state.lists.housekeeping.length,
+    state.lists.checkStatus.length
+  );
+  const listRows = [
+    { style: 1, cells: ['القوائم | LISTS'] },
+    { style: 2, cells: ['Risk','Status','RAMS','Haul Roads','Pedestrian','Housekeeping','حالة الفحص'] },
+    ...Array.from({ length: maxListLen }, (_, i) => [
+      state.lists.risk[i]||'', state.lists.status[i]||'', state.lists.rams[i]||'',
+      state.lists.haulRoads[i]||'', state.lists.pedestrian[i]||'', state.lists.housekeeping[i]||'',
+      state.lists.checkStatus[i]||''
+    ])
+  ];
+
+  const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <fonts count="3">
+    <font><sz val="11"/><name val="Calibri"/></font>
+    <font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
+    <font><b/><sz val="11"/><color rgb="FF0F3B4D"/><name val="Calibri"/></font>
+  </fonts>
+  <fills count="5">
+    <fill><patternFill patternType="none"/></fill>
+    <fill><patternFill patternType="gray125"/></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF0F3B4D"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF147A8A"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFEAF3F5"/></patternFill></fill>
+  </fills>
+  <borders count="2">
+    <border><left/><right/><top/><bottom/><diagonal/></border>
+    <border>
+      <left style="thin"><color rgb="FFD0D7DE"/></left>
+      <right style="thin"><color rgb="FFD0D7DE"/></right>
+      <top style="thin"><color rgb="FFD0D7DE"/></top>
+      <bottom style="thin"><color rgb="FFD0D7DE"/></bottom>
+      <diagonal/>
+    </border>
+  </borders>
+  <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+  <cellXfs count="4">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="1" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="1" fillId="3" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="2" fillId="4" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+  </cellXfs>
+</styleSheet>`;
+
+  const sheets = [
+    { name: 'Dashboard',         xml: makeSheetXml(dashRows, [38,14,15,15,18,22]) },
+    { name: 'Quick_Checklist',   xml: makeSheetXml(chkRows,  [6,24,42,13,12,30,18,14,15]) },
+    { name: 'Daily_Site_Report', xml: makeSheetXml(dsrRows,  [13,18,10,12,13,15,24,15,12,13,12,12,16,13,15,12,12,12,10,11,11,11,26,15]) },
+    { name: 'Observations_Log',  xml: makeSheetXml(obsRows,  [12,13,20,18,12,34,30,13,13,18,13,10]) },
+    { name: 'Contractors',       xml: makeSheetXml(conRows,  [24,22,14,10,13,12,14,12,26]) },
+    { name: 'Lists',             xml: makeSheetXml(listRows, [14,16,18,20,14,20,14]) }
+  ];
+
+  const files = [
+    { name: '[Content_Types].xml', content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+  ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('\n  ')}
+</Types>` },
+    { name: '_rels/.rels', content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>` },
+    { name: 'xl/workbook.xml', content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets>
+    ${sheets.map((s, i) => `<sheet name="${s.name}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('\n    ')}
+  </sheets>
+</workbook>` },
+    { name: 'xl/_rels/workbook.xml.rels', content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  ${sheets.map((_, i) => `<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('\n  ')}
+  <Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>` },
+    { name: 'xl/styles.xml', content: stylesXml },
+    ...sheets.map((s, i) => ({ name: `xl/worksheets/sheet${i+1}.xml`, content: s.xml }))
+  ];
+
+  const blob = buildZipStore(files);
+  triggerDownload(blob, `HSE-Report-${todayISO()}.xlsx`);
+  showToast('تم تصدير ملف Excel (.xlsx) بنجاح ✓');
+}
+
+/* =====================================================================
+   MODAL CLOSE & INIT
+   ===================================================================== */
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-backdrop').forEach(mb => {
+  mb.addEventListener('click', e => { if (e.target === mb) mb.classList.remove('open'); });
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+});
+
+applyTheme();
+renderAll();
+
+// PWA hash shortcuts (from home-screen long-press)
+const initHash = location.hash.replace('#', '');
+if (['dashboard','checklist','daily','observations','contractors','settings'].includes(initHash)) {
+  switchTab(initHash);
+}
+
+// PWA Install Prompt (Android Chrome / Edge Desktop)
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  const btn = document.getElementById('pwaInstallBtn');
+  if (btn) btn.style.display = 'flex';
+});
+function installPwa() {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  deferredInstallPrompt.userChoice.finally(() => {
+    deferredInstallPrompt = null;
+    const btn = document.getElementById('pwaInstallBtn');
+    if (btn) btn.style.display = 'none';
+  });
+}
+window.addEventListener('appinstalled', () => {
+  const btn = document.getElementById('pwaInstallBtn');
+  if (btn) btn.style.display = 'none';
+  showToast('تم تثبيت التطبيق على الشاشة الرئيسية بنجاح ✓');
+});
+
+// Register offline Service Worker (HTTPS / localhost only)
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
