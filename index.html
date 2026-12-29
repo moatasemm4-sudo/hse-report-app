@@ -1421,6 +1421,14 @@
         <label class="field">الحالة<select id="oStatus" onchange="onObsStatusChange()"></select></label>
       </div>
       <label class="field">وصف الملاحظة *<textarea id="oDesc" class="manual-input" placeholder="اكتب وصفاً واضحاً للملاحظة أو المخالفة..."></textarea></label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0">
+        <label class="btn btn-sm">📷 تصوير المخالفة<input type="file" accept="image/*" capture="environment" hidden onchange="addObsPhotos(this,'before')"></label>
+        <label class="btn btn-sm">🖼️ من المعرض<input type="file" accept="image/*" multiple hidden onchange="addObsPhotos(this,'before')"></label>
+        <label class="btn btn-sm">✅ صورة بعد الإصلاح<input type="file" accept="image/*" capture="environment" hidden onchange="addObsPhotos(this,'after')"></label>
+        <button type="button" class="btn btn-sm" id="voiceBtn" onclick="toggleVoice()">🎙️ فويس + نص</button>
+      </div>
+      <div id="oAttachPreview" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+      <div id="oAudioPreview"></div>
       <label class="field">الإجراء التصحيحي المطلوب<textarea id="oAction" placeholder="ما هو الإجراء المطلوب لإغلاق الملاحظة؟"></textarea></label>
       <div class="grid-3">
         <label class="field">المسؤول عن الإغلاق<input type="text" id="oOwner" placeholder="اسم المشرف / المهندس" /></label>
@@ -2081,6 +2089,13 @@ function renderChecklistItems() {
             <label class="field">ملاحظة / إجراء تصحيحي مطلوب
               <input type="text" value="${esc(rec.action)}" oninput="updateChkItemField(${it.num}, 'action', this.value)" placeholder="تفاصيل الملاحظة والإجراء المطلوب..." />
             </label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <label class="btn btn-sm">📷 تصوير المخالفة<input type="file" accept="image/*" capture="environment" hidden onchange="addChkPhotos(${it.num},this)"></label>
+              <label class="btn btn-sm">🖼️ من المعرض<input type="file" accept="image/*" multiple hidden onchange="addChkPhotos(${it.num},this)"></label>
+              <button type="button" class="btn btn-sm" onclick="toggleChkVoice(${it.num},this)">🎙️ فويس + نص</button>
+              <span>${(rec.photos||[]).length ? '📷 '+(rec.photos||[]).length+' صورة' : ''} ${rec.audio ? '🎙️ فويس مرفق' : ''}</span>
+              ${(rec.photos||[]).map(src=>`<img src="${src}" style="width:56px;height:56px;object-fit:cover;border-radius:8px">`).join('')}
+            </div>
             <label class="field">المسؤول
               <input type="text" value="${esc(rec.owner)}" oninput="updateChkItemField(${it.num}, 'owner', this.value)" placeholder="اسم المسؤول" />
             </label>
@@ -2178,7 +2193,7 @@ function saveAndSyncChecklist() {
           status: 'Open',
           owner: rec.owner || '',
           closedDate: '',
-          source: 'CHK'
+          source: 'CHK', photosBefore: rec.photos||[], photosAfter: [], audio: rec.audio||''
         });
         created++;
       }
@@ -2456,6 +2471,20 @@ function renderDailyTable() {
   </tr>`;
 }
 
+
+/* ===== Attachments: camera photos + voice note + speech-to-text ===== */
+let pendingObs={before:[],after:[],audio:''};
+function compressImage(file){return new Promise(res=>{const img=new Image();const url=URL.createObjectURL(file);img.onload=()=>{const max=1280;const sc=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*sc;c.height=img.height*sc;c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',0.75));};img.onerror=()=>res(null);img.src=url;});}
+async function filesToPhotos(input){const out=[];for(const f of input.files){const d=await compressImage(f);if(d)out.push(d);}input.value='';return out;}
+async function addObsPhotos(input,kind){const ph=await filesToPhotos(input);pendingObs[kind].push(...ph);renderAttachPreview();showToast('تم إرفاق '+ph.length+' صورة ✓');}
+function renderAttachPreview(){const el=document.getElementById('oAttachPreview');if(!el)return;el.innerHTML=[...pendingObs.before.map(s=>`<img src="${s}" title="قبل" style="width:70px;height:70px;object-fit:cover;border-radius:8px">`),...pendingObs.after.map(s=>`<img src="${s}" title="بعد" style="width:70px;height:70px;object-fit:cover;border-radius:8px;outline:3px solid var(--ok)">`)].join('');document.getElementById('oAudioPreview').innerHTML=pendingObs.audio?`<audio controls src="${pendingObs.audio}" style="max-width:260px"></audio>`:'';}
+async function addChkPhotos(num,input){const rec=state.activeChecklist.items[num];rec.photos=rec.photos||[];rec.photos.push(...await filesToPhotos(input));saveState();renderChecklist();}
+let mediaRec=null,recChunks=[],recTarget=null;
+async function startRecording(onDone){try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});recChunks=[];mediaRec=new MediaRecorder(stream);mediaRec.ondataavailable=e=>recChunks.push(e.data);mediaRec.onstop=()=>{stream.getTracks().forEach(t=>t.stop());const blob=new Blob(recChunks,{type:mediaRec.mimeType||'audio/webm'});const r=new FileReader();r.onload=()=>onDone(r.result);r.readAsDataURL(blob);};mediaRec.start();return true;}catch(e){showToast('تعذر فتح الميكروفون: اسمح بالإذن أو اكتب الملاحظة','danger');return false;}}
+function speechToText(onText){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return false;const r=new SR();r.lang='ar-EG';r.interimResults=false;r.onresult=e=>{const t=e.results[0][0].transcript;if(t)onText(t);};r.onerror=()=>{};try{r.start();}catch(e){}return true;}
+async function toggleVoice(){const btn=document.getElementById('voiceBtn');if(mediaRec&&mediaRec.state==='recording'){mediaRec.stop();btn.textContent='🎙️ فويس + نص';return;}const ok=await startRecording(d=>{pendingObs.audio=d;renderAttachPreview();showToast('تم حفظ الفويس ✓');});if(ok){btn.textContent='⏹️ إيقاف التسجيل';speechToText(t=>{const el=document.getElementById('oDesc');el.value=(el.value?el.value+' ':'')+t;});}}
+async function toggleChkVoice(num,btn){const rec=state.activeChecklist.items[num];if(mediaRec&&mediaRec.state==='recording'){mediaRec.stop();btn.textContent='🎙️ فويس + نص';return;}const ok=await startRecording(d=>{rec.audio=d;saveState();renderChecklist();showToast('تم حفظ الفويس ✓');});if(ok){btn.textContent='⏹️ إيقاف';speechToText(t=>{rec.action=(rec.action?rec.action+' ':'')+t;saveState();});}}
+
 /* =====================================================================
    OBSERVATIONS LOG
    ===================================================================== */
@@ -2481,6 +2510,7 @@ function openObsModal(editId = null) {
   document.getElementById('oOwner').value = o?.owner || '';
   document.getElementById('oDue').value = o?.dueDate || '';
   document.getElementById('oClosed').value = o?.closedDate || '';
+  pendingObs = {before:(o?.photosBefore||[]).slice(), after:(o?.photosAfter||[]).slice(), audio:o?.audio||''}; renderAttachPreview();
   document.getElementById('obsModal').classList.add('open');
 }
 
@@ -2512,8 +2542,10 @@ function saveObsEntry() {
     status,
     owner: document.getElementById('oOwner').value.trim(),
     closedDate,
-    source: editId ? (state.observations.find(x => x.id === editId)?.source || 'MANUAL') : 'MANUAL'
+    source: editId ? (state.observations.find(x => x.id === editId)?.source || 'MANUAL') : 'MANUAL',
+    photosBefore: pendingObs.before, photosAfter: pendingObs.after, audio: pendingObs.audio
   };
+  if (status==='Closed' && !pendingObs.after.length && !confirm('لا توجد صورة بعد الإصلاح. إغلاق بدون صورة؟')) return;
 
   if (editId) {
     const idx = state.observations.findIndex(x => x.id === editId);
@@ -2580,7 +2612,7 @@ function renderObsTable() {
       <td>${esc(o.location || '—')}</td>
       <td style="font-weight:700;">${esc(o.contractor)}</td>
       <td><span class="badge ${rCls}">${esc(o.risk)}</span></td>
-      <td>${esc(o.observation)}</td>
+      <td>${esc(o.observation)}<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px">${(o.photosBefore||[]).map(src=>`<a href="${src}" target="_blank"><img src="${src}" title="قبل الإصلاح" style="width:48px;height:48px;object-fit:cover;border-radius:6px"></a>`).join('')}${(o.photosAfter||[]).map(src=>`<a href="${src}" target="_blank"><img src="${src}" title="بعد الإصلاح" style="width:48px;height:48px;object-fit:cover;border-radius:6px;outline:2px solid var(--ok)"></a>`).join('')}</div>${o.audio?`<audio controls src="${o.audio}" style="max-width:190px;height:32px"></audio>`:''}</td>
       <td>${esc(o.correctiveAction || '—')}</td>
       <td style="white-space:nowrap;">${esc(o.dueDate || '—')}</td>
       <td><span class="badge ${sCls}">${esc(o.status)}</span></td>
