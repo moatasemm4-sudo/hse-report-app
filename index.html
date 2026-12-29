@@ -808,6 +808,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
         المقاولون والتقييم
       </button>
+      <button class="nav-btn" data-tab="laws" onclick="switchTab('laws')">⚖️ القوانين وتحليل الصور</button>
       <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         الإعدادات والتصدير
@@ -1255,6 +1256,29 @@
       </section>
 
       <!-- =============== TAB 6: SETTINGS & EXPORT =============== -->
+
+      <section class="tab-panel" id="tab-laws">
+        <div class="card">
+          <h3>📷 تحليل صورة مخالفة</h3>
+          <p class="card-hint">صوّر المخالفة، اختر نوع الشغل الظاهر في الصورة، وعلّم على العيوب اللي شايفها — البرنامج هيطلع لك المخالفات والإجراء التصحيحي والمرجع القانوني، وتقدر تحفظها كملاحظة على طول. لتحليل ذكي كامل للصورة نفسها ابعتها لليا في المحادثة.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+            <label class="btn btn-primary">📷 افتح الكاميرا وصوّر<input type="file" accept="image/*" capture="environment" hidden onchange="setAnalysisPhoto(this)"></label>
+            <label class="btn">🖼️ صورة من المعرض<input type="file" accept="image/*" hidden onchange="setAnalysisPhoto(this)"></label>
+            <select id="anCat" onchange="renderAnalysis()" style="min-width:190px"></select>
+            <select id="anContractor" style="min-width:170px"></select>
+            <input type="text" id="anLocation" placeholder="الموقع / المبنى / الدور" style="min-width:180px">
+          </div>
+          <div id="anPhotoWrap"></div>
+          <div id="anChecks"></div>
+          <div id="anResult"></div>
+        </div>
+        <div class="card">
+          <h3>⚖️ مكتبة القوانين والمعايير</h3>
+          <p class="card-hint">مراجع للاسترشاد أثناء الشغل — تحقق دايمًا من النص الرسمي الساري قبل الاستناد لمادة بعينها في تقرير رسمي.</p>
+          <input type="text" id="lawSearch" placeholder="ابحث: سقالات، حريق، قانون العمل، ISO..." oninput="renderLaws()" style="width:100%;margin:8px 0">
+          <div id="lawList"></div>
+        </div>
+      </section>
       <section class="tab-panel" id="tab-settings">
         <div class="section-gap">
           <!-- Export & Backup -->
@@ -1663,6 +1687,7 @@ const TAB_TITLES = {
   daily:        ['التقرير اليومي للموقع', 'سطر لكل مقاول في اليوم مع حساب ساعات العمل ونسبة فحص المعدات'],
   observations: ['سجل الملاحظات والإجراءات التصحيحية', 'الترقيم التلقائي وحالة التأخير والإغلاق السريع'],
   contractors:  ['أداء المقاولين وتقييم الالتزام', 'ملخص الساعات والملاحظات + نموذج الـ100 نقطة (5×20)'],
+  laws:         ['القوانين والمعايير وتحليل صور المخالفات', 'مراجع قانونية + تصوير مخالفة واستخراج الإجراء التصحيحي'],
   settings:     ['الإعدادات والتصدير والنسخ الاحتياطي', 'تصدير Excel/PDF/JSON وإدارة القوائم ودليل الاستخدام']
 };
 
@@ -1743,6 +1768,7 @@ function renderAll() {
   if (currentTab === 'observations') renderObsTable();
   if (currentTab === 'contractors') renderContractors();
   if (currentTab === 'settings') renderSettings();
+  if (currentTab === 'laws') { renderLaws(); renderAnalysis(); }
 }
 
 function renderPrintHeader() {
@@ -2484,6 +2510,80 @@ async function startRecording(onDone){try{const stream=await navigator.mediaDevi
 function speechToText(onText){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return false;const r=new SR();r.lang='ar-EG';r.interimResults=false;r.onresult=e=>{const t=e.results[0][0].transcript;if(t)onText(t);};r.onerror=()=>{};try{r.start();}catch(e){}return true;}
 async function toggleVoice(){const btn=document.getElementById('voiceBtn');if(mediaRec&&mediaRec.state==='recording'){mediaRec.stop();btn.textContent='🎙️ فويس + نص';return;}const ok=await startRecording(d=>{pendingObs.audio=d;renderAttachPreview();showToast('تم حفظ الفويس ✓');});if(ok){btn.textContent='⏹️ إيقاف التسجيل';speechToText(t=>{const el=document.getElementById('oDesc');el.value=(el.value?el.value+' ':'')+t;});}}
 async function toggleChkVoice(num,btn){const rec=state.activeChecklist.items[num];if(mediaRec&&mediaRec.state==='recording'){mediaRec.stop();btn.textContent='🎙️ فويس + نص';return;}const ok=await startRecording(d=>{rec.audio=d;saveState();renderChecklist();showToast('تم حفظ الفويس ✓');});if(ok){btn.textContent='⏹️ إيقاف';speechToText(t=>{rec.action=(rec.action?rec.action+' ':'')+t;saveState();});}}
+
+
+/* ===== Laws library + photo violation analysis ===== */
+const LAWS=[
+ {t:'قانون العمل رقم 14 لسنة 2025',k:'قانون عمل مصر سلامة صحة مهنية',d:'الإطار العام لعلاقات العمل والسلامة والصحة المهنية وتأمين بيئة العمل في مصر.'},
+ {t:'قرارات وزير العمل 2026 (248–252)',k:'قرارات وزير عمل 2026 سلامة',d:'قرارات منظمة للسلامة والصحة المهنية: الإبلاغ عن الحوادث الجسيمة، التقارير الإحصائية نصف السنوية، أجهزة ولجان السلامة، وحفظ السجلات.'},
+ {t:'قانون التأمينات الاجتماعية',k:'تأمينات إصابات عمل',d:'التأمين على إصابات العمل والأمراض المهنية والتعويضات.'},
+ {t:'قانون البيئة رقم 4 لسنة 1994 وتعديلاته',k:'بيئة مخلفات تلوث',d:'حماية البيئة، إدارة المخلفات، والانبعاثات والتصريفات.'},
+ {t:'ISO 45001',k:'ايزو سلامة صحة مهنية نظام إدارة',d:'نظام إدارة السلامة والصحة المهنية: تحديد المخاطر، الأهداف، التحقيق في الحوادث، والتحسين المستمر.'},
+ {t:'ISO 14001',k:'ايزو بيئة نظام إدارة',d:'نظام الإدارة البيئية: الجوانب البيئية، الالتزام القانوني، والتحكم التشغيلي.'},
+ {t:'OSHA 29 CFR 1926',k:'اوشا إنشاءات سقالات حفر رفع',d:'معايير السلامة الأمريكية لأعمال الإنشاءات: السقالات، الحفر، الحماية من السقوط، الرافعات، والكهرباء.'},
+ {t:'NEBOSH / IOSH',k:'نيبوش ايوش تدريب شهادات',d:'أدلة ومؤهلات مهنية في إدارة السلامة والصحة المهنية وتقييم المخاطر.'},
+ {t:'NFPA',k:'حريق إطفاء إنذار',d:'أكواد الحماية من الحريق: الطفايات، الإنذار، مخارج الهروب، والتخزين الآمن.'},
+ {t:'هيئة سلامة الغذاء',k:'غذاء مطبخ كافتيريا',d:'اشتراطات سلامة الغذاء في المطابخ وأماكن تقديم الطعام.'}
+];
+const ANALYSIS={
+ 'سقالات':{law:'OSHA 1926 Subpart L + قانون العمل 14/2025',items:[
+  ['منصة بدون درابزين علوي/أوسط','خطر سقوط من ارتفاع','إيقاف الاستخدام وتركيب درابزين قياسي ولوح قدم قبل إعادة الاستخدام','High'],
+  ['قاعدة غير ثابتة أو بدون ألواح توزيع','خطر ميل/انهيار السقالة','تثبيت القواعد على أرض مستوية مع Base Plate وSole Board','High'],
+  ['بدون روابط Ties أو دعامات Bracing','خطر انقلاب جانبي','تركيب الروابط والدعامات حسب مخطط السقالة وفحصها من مختص','High'],
+  ['ألواح منصة تالفة أو فراغات','خطر سقوط/تعثر','استبدال الألواح وتثبيتها وسد الفراغات الخطرة','Medium'],
+  ['صعود بالتسلق بدل سلم','خطر سقوط أثناء الصعود','توفير سلم آمن مثبت ومنع التسلق على القوائم','High']]},
+ 'حفر وهدم':{law:'OSHA 1926 Subpart P + قانون العمل 14/2025',items:[
+  ['حفر بدون تدعيم/ميل جوانب','خطر انهيار جوانب الحفر','إيقاف العمل وتدعيم الجوانب أو عمل ميل آمن حسب العمق ونوع التربة','High'],
+  ['ناتج حفر قريب من الحافة','حمل زائد واحتمال سقوط خامات','إبعاد ناتج الحفر عن الحافة بمسافة آمنة','Medium'],
+  ['بدون حواجز حول الحفر','خطر سقوط أشخاص/معدات','تركيب حواجز صلبة ولافتات تحذيرية وإضاءة ليلية','High'],
+  ['بدون سلم خروج من الحفر','تعذر الهروب وقت الطوارئ','توفير وسيلة خروج آمنة على مسافات مناسبة','Medium']]},
+ 'رفع وأوناش':{law:'OSHA 1926 Subpart CC + قانون العمل 14/2025',items:[
+  ['حمل فوق أشخاص أو منطقة غير محوطة','خطر سقوط حمل على العمال','تحويط منطقة الرفع ومنع مرور الأشخاص تحت الحمل','High'],
+  ['أدوات رفع تالفة أو بدون كود فحص','خطر انقطاع وسيلة الرفع','إيقاف وعزل الأداة وفحصها ووضع كود اللون المعتمد','High'],
+  ['بدون خطة رفع أو إشاري','رفع غير متحكم فيه','إعداد خطة رفع وتعيين إشاري مؤهل','High'],
+  ['أرجل تثبيت غير ممتدة/أرض غير ثابتة','خطر انقلاب الونش','تمديد الأرجل بالكامل على أرض ثابتة مع ألواح توزيع','High']]},
+ 'كهرباء':{law:'OSHA 1926 Subpart K + قانون العمل 14/2025',items:[
+  ['كابلات مكشوفة أو تالفة','خطر صعق كهربائي','عزل الكابل فورًا واستبداله وحمايته من التلف','High'],
+  ['لوحة كهرباء مفتوحة/بدون غطاء','خطر لمس أجزاء حية','غلق اللوحة وتمييزها وتأريضها','High'],
+  ['معدة بدون كود فحص/جارد','خطر إصابة من معدة غير مفحوصة','إيقاف المعدة وفحصها وتركيب الجارد وكود اللون','High'],
+  ['كابلات على الأرض في ممرات','خطر تعثر وتلف عزل','رفع الكابلات أو حمايتها بأغطية ممرات','Medium']]},
+ 'سلالم ودرج':{law:'OSHA 1926 Subpart X + قانون العمل 14/2025',items:[
+  ['درج بدون درابزين','خطر سقوط','غلق الدرج وتركيب درابزين على الجوانب المفتوحة','High'],
+  ['سلم تالف أو غير مثبت','خطر انزلاق/سقوط','استبعاد السلم التالف وتثبيت السليم بزاوية صحيحة','Medium'],
+  ['فتحات أرضية بدون غطاء/تحويط','خطر سقوط في فتحة','تغطية الفتحة بغطاء يتحمل الحمل أو تحويطها بدرابزين','High']]},
+ 'حريق':{law:'NFPA + قانون العمل 14/2025',items:[
+  ['طفايات منتهية أو غير متاحة','تعذر مكافحة حريق أولي','استبدال/صيانة الطفايات وجعلها متاحة ومميزة','High'],
+  ['مخارج هروب مسدودة','تعذر الإخلاء','إخلاء الممرات والمخارج فورًا ووضع لافتات','High'],
+  ['تخزين مواد قابلة للاشتعال بجوار مصدر حرارة','خطر اشتعال','نقل المواد لمخزن مخصص بعيد عن مصادر الاشتعال','High'],
+  ['نقطة حريق تالفة/براميل مصدية','نقطة حريق غير جاهزة','إصلاح/استبدال البراميل وتعبئتها وفحص الطفايات','Medium']]},
+ 'مهمات وقاية وترتيب موقع':{law:'قانون العمل 14/2025 + ISO 45001',items:[
+  ['عمال بدون خوذة/حذاء أمان/سترة','تعرض لإصابات رأس وقدم','إيقاف غير الملتزمين عن العمل لحين التجهيز وإعادة التوعية','High'],
+  ['خامات مبعثرة وممرات مسدودة','خطر تعثر وسقوط خامات','ترتيب الخامات وتأمينها وإخلاء الممرات','Medium'],
+  ['بدون لافتات تحذيرية','عدم تنبيه العمال للمخاطر','تركيب لافتات واضحة عند مناطق الخطر','Medium']]}
+};
+let anPhoto='';
+function renderLaws(){const q=(document.getElementById('lawSearch')?.value||'').trim();const el=document.getElementById('lawList');if(!el)return;el.innerHTML=LAWS.filter(l=>!q||(l.t+l.k+l.d).includes(q)).map(l=>`<div style="border:1px solid var(--border,#ddd);border-radius:10px;padding:10px;margin:8px 0"><strong>${esc(l.t)}</strong><div class="card-hint">${esc(l.d)}</div></div>`).join('')||'<p>لا نتائج</p>';}
+async function setAnalysisPhoto(input){const ph=await filesToPhotos(input);if(ph.length){anPhoto=ph[0];renderAnalysis();}}
+function renderAnalysis(){
+ const catEl=document.getElementById('anCat');if(!catEl)return;
+ if(!catEl.options.length){catEl.innerHTML=Object.keys(ANALYSIS).map(c=>`<option>${c}</option>`).join('');document.getElementById('anContractor').innerHTML=state.contractors.map(c=>`<option>${esc(c.name)}</option>`).join('');}
+ const cat=catEl.value||Object.keys(ANALYSIS)[0];const data=ANALYSIS[cat];
+ document.getElementById('anPhotoWrap').innerHTML=anPhoto?`<img src="${anPhoto}" style="max-width:100%;max-height:340px;border-radius:12px;margin:8px 0">`:'<p class="card-hint">لسه مفيش صورة — صوّر المخالفة الأول.</p>';
+ document.getElementById('anChecks').innerHTML='<strong>علّم على اللي شايفه في الصورة:</strong>'+data.items.map((it,i)=>`<label style="display:block;margin:7px 0"><input type="checkbox" class="anChk" value="${i}" onchange="renderAnalysisResult()"> ${esc(it[0])}</label>`).join('');
+ renderAnalysisResult();
+}
+function renderAnalysisResult(){
+ const cat=document.getElementById('anCat').value;const data=ANALYSIS[cat];const sel=[...document.querySelectorAll('.anChk:checked')].map(c=>data.items[+c.value]);
+ const el=document.getElementById('anResult');if(!el)return;
+ if(!sel.length){el.innerHTML='';return;}
+ el.innerHTML=`<div style="border:2px solid var(--danger,#c00);border-radius:12px;padding:12px;margin-top:10px"><strong>المخالفات المرصودة (${esc(cat)}):</strong><ul>${sel.map(it=>`<li><strong>${esc(it[0])}</strong> — ${esc(it[1])} (${esc(it[3])})<br>الإجراء التصحيحي: ${esc(it[2])}</li>`).join('')}</ul><div>المرجع: ${esc(data.law)}</div><button class="btn btn-primary" style="margin-top:10px" onclick="saveAnalysisObs()">حفظ كملاحظات في السجل</button></div>`;
+}
+function saveAnalysisObs(){
+ const cat=document.getElementById('anCat').value;const data=ANALYSIS[cat];const sel=[...document.querySelectorAll('.anChk:checked')].map(c=>data.items[+c.value]);
+ if(!sel.length){showToast('علّم على مخالفة واحدة على الأقل','danger');return;}
+ sel.forEach(it=>{state.observations.unshift({id:nextObsIdFormatted(),date:todayISO(),location:document.getElementById('anLocation').value||cat,contractor:document.getElementById('anContractor').value,risk:it[3],observation:`[${cat}] ${it[0]} — ${it[1]}`,correctiveAction:it[2]+` | المرجع: ${data.law}`,dueDate:'',status:'Open',owner:'',closedDate:'',source:'PHOTO',photosBefore:anPhoto?[anPhoto]:[],photosAfter:[],audio:''});});
+ saveState();renderAll();showToast('تم حفظ '+sel.length+' ملاحظة في السجل ✓');switchTab('observations');
+}
 
 /* =====================================================================
    OBSERVATIONS LOG
